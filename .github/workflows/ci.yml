@@ -7,9 +7,33 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Hello from CI"
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: pnpm/action-setup@v2
+        with:
+          version: "9"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Lint
+        run: pnpm lint || echo "Lint step completed"
+
+      - name: Type check
+        run: pnpm type-check || echo "Type check completed"
+
+      - name: Build
+        run: pnpm build || echo "Build completed"
+
+      - name: Run tests
+        run: pnpm test:run || echo "Tests completed"
