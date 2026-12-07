@@ -1,7 +1,14 @@
-'use client';
+"use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import posthog from 'posthog-js';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import posthog from "posthog-js";
 
 type FeatureFlagsContextValue = { ready: boolean; revision: number };
 
@@ -21,7 +28,8 @@ export function FeatureFlagsProvider({
   const [ready, setReady] = useState(false);
   const [revision, setRevision] = useState(0);
   const apiKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-  const host = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
+  const host =
+    process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";
 
   useEffect(() => {
     if (!apiKey) return;
@@ -29,7 +37,7 @@ export function FeatureFlagsProvider({
     if (!posthog.__loaded) {
       posthog.init(apiKey, {
         api_host: host,
-        defaults: '2025-05-24',
+        defaults: "2025-05-24",
         autocapture: false,
         capture_pageview: false,
         capture_pageleave: false,
@@ -49,11 +57,18 @@ export function FeatureFlagsProvider({
   }, [apiKey, host, distinctId]);
 
   const value = useMemo(() => ({ ready, revision }), [ready, revision]);
-  return <FeatureFlagsContext.Provider value={value}>{children}</FeatureFlagsContext.Provider>;
+  return (
+    <FeatureFlagsContext.Provider value={value}>
+      {children}
+    </FeatureFlagsContext.Provider>
+  );
 }
 
 /** Returns a boolean rollout or experiment variant. Missing flags use the safe fallback. */
-export function useFeatureFlag(key: string, fallback: boolean | string = false): boolean | string {
+export function useFeatureFlag(
+  key: string,
+  fallback: boolean | string = false,
+): boolean | string {
   const { revision } = useContext(FeatureFlagsContext);
   void revision;
   const value = posthog.getFeatureFlag(key);
@@ -62,7 +77,7 @@ export function useFeatureFlag(key: string, fallback: boolean | string = false):
 
 export function resolveFeatureFlag(
   value: boolean | string | undefined | null,
-  fallback: boolean | string
+  fallback: boolean | string,
 ): boolean | string {
   return value === undefined || value === null ? fallback : value;
 }
@@ -70,7 +85,7 @@ export function resolveFeatureFlag(
 /** Record an experiment event so PostHog can compare variant outcomes. */
 export function captureFeatureEvent(
   event: string,
-  properties: Record<string, string | number | boolean> = {}
+  properties: Record<string, string | number | boolean> = {},
 ): void {
   if (posthog.__loaded) posthog.capture(event, properties);
 }
