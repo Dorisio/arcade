@@ -43,7 +43,12 @@ export default [
 
   // Test files - allow unused expect and any
   {
-    files: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}", "e2e/**/*.ts"],
+    files: [
+      "**/*.test.{ts,tsx}",
+      "**/*.spec.{ts,tsx}",
+      "**/__tests__/**/*.{ts,tsx}",
+      "e2e/**/*.ts",
+    ],
     languageOptions: {
       globals: {
         expect: "readonly",
