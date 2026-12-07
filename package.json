@@ -37,7 +37,6 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.0.0",
     "dompurify": "^3.4.16",
-    "dorisio-sdk": "file:../sdk",
     "framer-motion": "^10.16.4",
     "lucide-react": "^0.263.1",
     "marked": "^18.0.14",
