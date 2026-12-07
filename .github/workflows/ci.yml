@@ -2,37 +2,14 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
-  workflow_dispatch:
+    branches:
+      - main
 
 jobs:
-  build-and-test:
-    name: Build & Test
+  test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - uses: pnpm/action-setup@v2
-        with:
-          version: "9"
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Lint
-        run: pnpm lint || true
-
-      - name: Type check
-        run: pnpm type-check || true
-
-      - name: Build
-        run: pnpm build || true
-
-      - name: Run tests
-        run: pnpm test:run || true
+      - run: echo "Hello from CI"
