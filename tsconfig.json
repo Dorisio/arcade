@@ -19,6 +19,6 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["src", "config"],
+  "include": ["src", "app", "config", "e2e", ".storybook", "eslint.config.js"],
   "exclude": ["node_modules", "dist", ".next"]
 }

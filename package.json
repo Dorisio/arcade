@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Dorisio frontend - Next.js web application",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
