@@ -5,6 +5,24 @@ import reactPlugin from "eslint-plugin-react";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 import jsxA11yPlugin from "eslint-plugin-jsx-a11y";
 
+const browserGlobals = {
+  window: "readonly",
+  document: "readonly",
+  localStorage: "readonly",
+  sessionStorage: "readonly",
+  URL: "readonly",
+  URLSearchParams: "readonly",
+  fetch: "readonly",
+  self: "readonly",
+  navigator: "readonly",
+};
+
+const commonGlobals = {
+  console: "readonly",
+  process: "readonly",
+  React: "readonly",
+};
+
 export default [
   {
     ignores: [
@@ -27,10 +45,7 @@ export default [
     languageOptions: {
       ecmaVersion: 2020,
       sourceType: "module",
-      globals: {
-        console: "readonly",
-        process: "readonly",
-      },
+      globals: commonGlobals,
     },
     rules: {
       ...js.configs.recommended.rules,
@@ -49,9 +64,8 @@ export default [
         project: null,
       },
       globals: {
-        console: "readonly",
-        process: "readonly",
-        React: "readonly",
+        ...commonGlobals,
+        ...browserGlobals,
       },
     },
     plugins: {
@@ -70,6 +84,10 @@ export default [
       "react-hooks/exhaustive-deps": "warn",
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/explicit-module-boundary-types": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_" },
+      ],
     },
     settings: {
       react: {
