@@ -21,7 +21,7 @@ export default [
     ],
   },
 
-  // Service workers and browser globals
+  // Service workers and browser globals - MUST BE FIRST
   {
     files: ["public/sw.js", "public/service-worker.js", "public/workbox-*.js"],
     languageOptions: {
@@ -36,6 +36,25 @@ export default [
       },
     },
     rules: {
+      "no-unused-vars": "off",
+      "no-undef": "off",
+    },
+  },
+
+  // Test files - allow unused expect and any
+  {
+    files: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}", "e2e/**/*.ts"],
+    languageOptions: {
+      globals: {
+        expect: "readonly",
+        describe: "readonly",
+        it: "readonly",
+        beforeEach: "readonly",
+        afterEach: "readonly",
+      },
+    },
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
       "no-unused-vars": "off",
     },
   },
@@ -53,6 +72,7 @@ export default [
         document: "readonly",
         localStorage: "readonly",
         URL: "readonly",
+        self: "readonly",
       },
     },
     rules: {
@@ -136,20 +156,6 @@ export default [
       react: {
         version: "detect",
       },
-    },
-  },
-
-  // Test files - allow unused expect and any
-  {
-    files: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}", "e2e/**/*.ts"],
-    languageOptions: {
-      globals: {
-        expect: "readonly",
-      },
-    },
-    rules: {
-      "@typescript-eslint/no-explicit-any": "off",
-      "no-unused-vars": "off",
     },
   },
 ];
