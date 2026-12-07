@@ -40,3 +40,6 @@ yarn-error.log*
 Thumbs.db
 
 fix.md
+
+# GitGuardian workflow (kept locally for secret management)
+.github/workflows/gitguardian.yml
