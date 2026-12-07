@@ -7,8 +7,130 @@ import nextPlugin from "@next/eslint-plugin-next";
 import importPlugin from "eslint-plugin-import";
 import jsxA11yPlugin from "eslint-plugin-jsx-a11y";
 
+const browserGlobals = {
+  window: "readonly",
+  document: "readonly",
+  navigator: "readonly",
+  location: "readonly",
+  localStorage: "readonly",
+  sessionStorage: "readonly",
+  fetch: "readonly",
+  URL: "readonly",
+  URLSearchParams: "readonly",
+  Response: "readonly",
+  Request: "readonly",
+  Headers: "readonly",
+  Blob: "readonly",
+  File: "readonly",
+  FormData: "readonly",
+  FileReader: "readonly",
+  XMLHttpRequest: "readonly",
+  WebSocket: "readonly",
+  Event: "readonly",
+  EventTarget: "readonly",
+  MessageEvent: "readonly",
+  StorageEvent: "readonly",
+  setTimeout: "readonly",
+  setInterval: "readonly",
+  clearTimeout: "readonly",
+  clearInterval: "readonly",
+  setImmediate: "readonly",
+  clearImmediate: "readonly",
+  requestAnimationFrame: "readonly",
+  cancelAnimationFrame: "readonly",
+  console: "readonly",
+  HTMLElement: "readonly",
+  HTMLDivElement: "readonly",
+  HTMLButtonElement: "readonly",
+  HTMLInputElement: "readonly",
+  HTMLTextAreaElement: "readonly",
+  HTMLSelectElement: "readonly",
+  HTMLFormElement: "readonly",
+  HTMLAnchorElement: "readonly",
+  HTMLSpanElement: "readonly",
+  HTMLParagraphElement: "readonly",
+  HTMLHeadingElement: "readonly",
+  IntersectionObserver: "readonly",
+  MutationObserver: "readonly",
+  ResizeObserver: "readonly",
+  PerformanceObserver: "readonly",
+  performance: "readonly",
+  PerformanceEntry: "readonly",
+  PerformanceNavigationTiming: "readonly",
+  PerformanceObserverInit: "readonly",
+  caches: "readonly",
+  indexedDB: "readonly",
+  IDBDatabase: "readonly",
+  IDBObjectStore: "readonly",
+  IDBIndex: "readonly",
+  IDBCursor: "readonly",
+  IDBTransaction: "readonly",
+  IDBRequest: "readonly",
+  DOMException: "readonly",
+  BroadcastChannel: "readonly",
+  Notification: "readonly",
+  NotificationPermission: "readonly",
+  ServiceWorkerRegistration: "readonly",
+  PushSubscription: "readonly",
+  atob: "readonly",
+  btoa: "readonly",
+  confirm: "readonly",
+  prompt: "readonly",
+  MouseEvent: "readonly",
+  Node: "readonly",
+  FetchEvent: "readonly",
+  BufferSource: "readonly",
+  JSX: "readonly",
+};
+
+const nodeGlobals = {
+  ...browserGlobals,
+  __dirname: "readonly",
+  __filename: "readonly",
+  Buffer: "readonly",
+  process: "readonly",
+  global: "readonly",
+  require: "readonly",
+  NodeJS: "readonly",
+};
+
+const serviceWorkerGlobals = {
+  self: "readonly",
+  importScripts: "readonly",
+  define: "readonly",
+  URL: "readonly",
+  Response: "readonly",
+  Request: "readonly",
+  caches: "readonly",
+  FetchEvent: "readonly",
+  setTimeout: "readonly",
+  clearTimeout: "readonly",
+  setInterval: "readonly",
+  clearInterval: "readonly",
+  textErr: "writable",
+  err: "writable",
+  e: "writable",
+  t: "writable",
+  n: "writable",
+  _: "writable",
+  i: "writable",
+  q: "writable",
+  s: "writable",
+};
+
+const testGlobals = {
+  describe: "readonly",
+  it: "readonly",
+  test: "readonly",
+  expect: "readonly",
+  beforeEach: "readonly",
+  afterEach: "readonly",
+  beforeAll: "readonly",
+  afterAll: "readonly",
+  vi: "readonly",
+};
+
 export default [
-  // Ignore patterns
   {
     ignores: [
       "node_modules/**",
@@ -21,23 +143,20 @@ export default [
     ],
   },
 
-  // Service workers and browser globals - MUST BE FIRST
+  // Service workers - MUST BE FIRST
   {
     files: ["public/sw.js", "public/service-worker.js", "public/workbox-*.js"],
     languageOptions: {
       ecmaVersion: 2020,
       sourceType: "module",
-      globals: {
-        self: "readonly",
-        importScripts: "readonly",
-        URL: "readonly",
-        textErr: "writable",
-        err: "writable",
-      },
+      globals: serviceWorkerGlobals,
     },
     rules: {
       "no-unused-vars": "off",
       "no-undef": "off",
+      "no-cond-assign": "off",
+      "no-func-assign": "off",
+      "no-empty": "off",
     },
   },
 
@@ -47,22 +166,14 @@ export default [
     languageOptions: {
       ecmaVersion: 2020,
       sourceType: "module",
-      globals: {
-        console: "readonly",
-        process: "readonly",
-        window: "readonly",
-        document: "readonly",
-        localStorage: "readonly",
-        URL: "readonly",
-        self: "readonly",
-      },
+      globals: nodeGlobals,
     },
     rules: {
       ...js.configs.recommended.rules,
     },
   },
 
-  // TypeScript files
+  // TypeScript and TSX files
   {
     files: ["**/*.{ts,tsx}"],
     languageOptions: {
@@ -77,12 +188,9 @@ export default [
         warnOnUnsupportedTypeScriptVersion: true,
       },
       globals: {
+        ...nodeGlobals,
+        ...browserGlobals,
         React: "readonly",
-        window: "readonly",
-        document: "readonly",
-        localStorage: "readonly",
-        URL: "readonly",
-        self: "readonly",
       },
     },
     plugins: {
@@ -102,10 +210,12 @@ export default [
           argsIgnorePattern: "^_",
         },
       ],
+      "@typescript-eslint/no-var-requires": "warn",
       "react/no-unknown-property": "off",
       "react/react-in-jsx-scope": "off",
       "react/prop-types": "off",
       "react/jsx-no-target-blank": "off",
+      "react/no-unescaped-entities": "warn",
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
       "@next/next/no-html-link-for-pages": "warn",
@@ -130,26 +240,30 @@ export default [
     },
   },
 
-  // Test files - override rules (MUST BE AFTER TypeScript config to override)
+  // Test files - override rules (MUST BE AFTER TypeScript config)
   {
     files: [
       "**/*.test.{ts,tsx}",
       "**/*.spec.{ts,tsx}",
       "**/__tests__/**/*.{ts,tsx}",
       "e2e/**/*.ts",
+      "src/test/**/*.{ts,tsx}",
     ],
     languageOptions: {
       globals: {
-        expect: "readonly",
-        describe: "readonly",
-        it: "readonly",
-        beforeEach: "readonly",
-        afterEach: "readonly",
+        ...testGlobals,
+        ...browserGlobals,
+        global: "readonly",
+        Response: "readonly",
+        MessageEvent: "readonly",
+        StorageEvent: "readonly",
       },
     },
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-var-requires": "off",
       "no-unused-vars": "off",
+      "no-undef": "off",
     },
   },
 ];

@@ -55,7 +55,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
-    "@eslint/js": "^10.0.1",
+    "@eslint/js": "^8.56.0",
     "@next/bundle-analyzer": "^14.2.35",
     "@next/eslint-plugin-next": "^16.3.4",
     "@percy/cli": "^1.29.6",
@@ -82,7 +82,7 @@
     "@vitest/coverage-v8": "^5.0.0",
     "@vitest/ui": "^5.0.0",
     "autoprefixer": "^10.4.17",
-    "eslint": "^9.3.0",
+    "eslint": "^8.56.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react": "^7.37.5",
