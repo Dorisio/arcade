@@ -41,29 +41,6 @@ export default [
     },
   },
 
-  // Test files - allow unused expect and any
-  {
-    files: [
-      "**/*.test.{ts,tsx}",
-      "**/*.spec.{ts,tsx}",
-      "**/__tests__/**/*.{ts,tsx}",
-      "e2e/**/*.ts",
-    ],
-    languageOptions: {
-      globals: {
-        expect: "readonly",
-        describe: "readonly",
-        it: "readonly",
-        beforeEach: "readonly",
-        afterEach: "readonly",
-      },
-    },
-    rules: {
-      "@typescript-eslint/no-explicit-any": "off",
-      "no-unused-vars": "off",
-    },
-  },
-
   // JavaScript files
   {
     files: ["**/*.{js,jsx,mjs,cjs}"],
@@ -117,7 +94,6 @@ export default [
       "jsx-a11y": jsxA11yPlugin,
     },
     rules: {
-      // TypeScript ESLint rules
       "@typescript-eslint/explicit-function-return-type": "warn",
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/no-unused-vars": [
@@ -126,24 +102,14 @@ export default [
           argsIgnorePattern: "^_",
         },
       ],
-
-      // React rules
       "react/no-unknown-property": "off",
       "react/react-in-jsx-scope": "off",
       "react/prop-types": "off",
       "react/jsx-no-target-blank": "off",
-
-      // React Hooks rules
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
-
-      // Next.js rules (enabled by @next/eslint-plugin-next)
       "@next/next/no-html-link-for-pages": "warn",
-
-      // Import rules
       "import/no-anonymous-default-export": "warn",
-
-      // a11y rules
       "jsx-a11y/alt-text": [
         "warn",
         {
@@ -161,6 +127,29 @@ export default [
       react: {
         version: "detect",
       },
+    },
+  },
+
+  // Test files - override rules (MUST BE AFTER TypeScript config to override)
+  {
+    files: [
+      "**/*.test.{ts,tsx}",
+      "**/*.spec.{ts,tsx}",
+      "**/__tests__/**/*.{ts,tsx}",
+      "e2e/**/*.ts",
+    ],
+    languageOptions: {
+      globals: {
+        expect: "readonly",
+        describe: "readonly",
+        it: "readonly",
+        beforeEach: "readonly",
+        afterEach: "readonly",
+      },
+    },
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+      "no-unused-vars": "off",
     },
   },
 ];
