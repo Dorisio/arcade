@@ -1,0 +1,11 @@
+node_modules
+dist
+.next
+build
+out
+coverage
+.git
+.vscode
+.idea
+*.lock
+*.log
