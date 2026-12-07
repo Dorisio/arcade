@@ -19,6 +19,15 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["src", "app", "config", "e2e", ".storybook", "eslint.config.js"],
+  "include": [
+    "src",
+    "app",
+    "config",
+    "e2e",
+    ".storybook",
+    "vitest.config.ts",
+    "vitest.memory.config.ts",
+    "tailwind.config.ts"
+  ],
   "exclude": ["node_modules", "dist", ".next"]
 }
