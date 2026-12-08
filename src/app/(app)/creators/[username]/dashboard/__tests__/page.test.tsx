@@ -56,65 +56,62 @@ vi.mock("@/hooks/use-realtime-notifications", () => ({
   })),
 }));
 function balanceResult(
-  overrides: Partial<ReturnType<typeof sdkUseCreatorBalance>> & {
-    error?: string | Error | null;
-  } = {},
-): Omit<ReturnType<typeof sdkUseCreatorBalance>, "error"> & {
-  error: Error | null;
-} {
-  return {
-    balance: (overrides as any).balance ?? undefined,
-    loading: (overrides as any).loading ?? false,
-    error:
-      (overrides as any).error !== undefined
-        ? (overrides as any).error instanceof Error
-          ? (overrides as any).error
-          : (overrides as any).error
-            ? new Error(String((overrides as any).error))
-            : null
-        : null,
-    fetchBalance: (overrides as any).fetchBalance ?? vi.fn(),
-    refetch: (overrides as any).refetch ?? vi.fn(),
-    reset: (overrides as any).reset ?? vi.fn(),
-  } as Omit<ReturnType<typeof sdkUseCreatorBalance>, "error"> & {
-    error: Error | null;
-  };
-}
-
-function transactionHistoryResult(
-  overrides: Partial<ReturnType<typeof sdkUseTransactionHistory>> & {
-    error?: string | Error | null;
-  } = {},
-): Omit<ReturnType<typeof sdkUseTransactionHistory>, "error"> & {
-  error: Error | null;
-} {
-  const { error: errorOverride, ...rest } = overrides as any;
+  overrides:
+    | (Partial<ReturnType<typeof sdkUseCreatorBalance>> & {
+        error?: string | Error | null;
+      })
+    | undefined = {},
+): ReturnType<typeof sdkUseCreatorBalance> {
   const error =
-    errorOverride !== undefined
-      ? errorOverride instanceof Error
-        ? errorOverride
-        : errorOverride
-          ? new Error(String(errorOverride))
+    (overrides as any)?.error !== undefined
+      ? (overrides as any).error instanceof Error
+        ? (overrides as any).error
+        : (overrides as any).error
+          ? new Error(String((overrides as any).error))
           : null
       : null;
 
   return {
-    transactions: rest.transactions ?? [],
-    total: rest.total ?? 0,
-    page: rest.page ?? 1,
-    pageSize: rest.pageSize ?? 10,
-    loading: rest.loading ?? false,
-    error,
-    fetchHistory: rest.fetchHistory ?? vi.fn(),
-    goToPage: rest.goToPage ?? vi.fn(),
-    nextPage: rest.nextPage ?? vi.fn(),
-    prevPage: rest.prevPage ?? vi.fn(),
-    setPageSize: rest.setPageSize ?? vi.fn(),
-    refetch: rest.refetch ?? vi.fn(),
-    reset: rest.reset ?? vi.fn(),
-  } as Omit<ReturnType<typeof sdkUseTransactionHistory>, "error"> & {
-    error: Error | null;
-  };
+    balance: (overrides as any)?.balance ?? undefined,
+    loading: (overrides as any)?.loading ?? false,
+    error: error as any,
+    fetchBalance: (overrides as any)?.fetchBalance ?? vi.fn(),
+    refetch: (overrides as any)?.refetch ?? vi.fn(),
+    reset: (overrides as any)?.reset ?? vi.fn(),
+  } as ReturnType<typeof sdkUseCreatorBalance>;
+}
+
+function transactionHistoryResult(
+  overrides:
+    | (Partial<ReturnType<typeof sdkUseTransactionHistory>> & {
+        error?: string | Error | null;
+      })
+    | undefined = {},
+): ReturnType<typeof sdkUseTransactionHistory> {
+  const error =
+    (overrides as any)?.error !== undefined
+      ? (overrides as any).error instanceof Error
+        ? (overrides as any).error
+        : (overrides as any).error
+          ? new Error(String((overrides as any).error))
+          : null
+      : null;
+
+  return {
+    transactions: (overrides as any)?.transactions ?? [],
+    total: (overrides as any)?.total ?? 0,
+    page: (overrides as any)?.page ?? 1,
+    pageSize: (overrides as any)?.pageSize ?? 10,
+    loading: (overrides as any)?.loading ?? false,
+    error: error as any,
+    fetchHistory: (overrides as any)?.fetchHistory ?? vi.fn(),
+    goToPage: (overrides as any)?.goToPage ?? vi.fn(),
+    nextPage: (overrides as any)?.nextPage ?? vi.fn(),
+    prevPage: (overrides as any)?.prevPage ?? vi.fn(),
+    setPageSize: (overrides as any)?.setPageSize ?? vi.fn(),
+    refetch: (overrides as any)?.refetch ?? vi.fn(),
+    reset: (overrides as any)?.reset ?? vi.fn(),
+  } as ReturnType<typeof sdkUseTransactionHistory>;
 }
 
 function walletResult(
@@ -413,7 +410,9 @@ describe("CreatorDashboardPage data loading (#7)", () => {
 
     it("shows a transaction history error banner without crashing the rest of the page", (): void => {
       vi.mocked(sdkUseTransactionHistory).mockImplementation(() =>
-        transactionHistoryResult({ error: "Failed to fetch transactions" }),
+        transactionHistoryResult({
+          error: "Failed to fetch transactions",
+        } as any),
       );
 
       render(<CreatorDashboardPage />);
@@ -429,7 +428,7 @@ describe("CreatorDashboardPage data loading (#7)", () => {
 
     it("does not show an error banner while a request is still loading, even if a previous error is cached", (): void => {
       vi.mocked(sdkUseCreatorBalance).mockImplementation(() =>
-        balanceResult({ error: "stale error", loading: true }),
+        balanceResult({ error: "stale error", loading: true } as any),
       );
 
       render(<CreatorDashboardPage />);

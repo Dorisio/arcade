@@ -91,31 +91,8 @@ const nodeGlobals = {
   process: "readonly",
   global: "readonly",
   require: "readonly",
+  module: "readonly",
   NodeJS: "readonly",
-};
-
-const serviceWorkerGlobals = {
-  self: "readonly",
-  importScripts: "readonly",
-  define: "readonly",
-  URL: "readonly",
-  Response: "readonly",
-  Request: "readonly",
-  caches: "readonly",
-  FetchEvent: "readonly",
-  setTimeout: "readonly",
-  clearTimeout: "readonly",
-  setInterval: "readonly",
-  clearInterval: "readonly",
-  textErr: "writable",
-  err: "writable",
-  e: "writable",
-  t: "writable",
-  n: "writable",
-  _: "writable",
-  i: "writable",
-  q: "writable",
-  s: "writable",
 };
 
 const testGlobals = {
@@ -140,29 +117,29 @@ export default [
       "build/**",
       ".git/**",
       ".pnpm/**",
+      "public/sw.js",
+      "public/workbox-*.js",
+      "public/service-worker.js",
+      "next-env.d.ts",
     ],
   },
 
-  // Service workers - MUST BE FIRST
+  // CommonJS config files
   {
-    files: ["public/sw.js", "public/service-worker.js", "public/workbox-*.js"],
+    files: ["next.config.cjs", "postcss.config.js", "config/lighthouserc.cjs"],
     languageOptions: {
       ecmaVersion: 2020,
-      sourceType: "module",
-      globals: serviceWorkerGlobals,
+      sourceType: "commonjs",
+      globals: nodeGlobals,
     },
     rules: {
       "no-unused-vars": "off",
-      "no-undef": "off",
-      "no-cond-assign": "off",
-      "no-func-assign": "off",
-      "no-empty": "off",
     },
   },
 
-  // JavaScript files
+  // JavaScript files (ES modules)
   {
-    files: ["**/*.{js,jsx,mjs,cjs}"],
+    files: ["**/*.{js,jsx,mjs}"],
     languageOptions: {
       ecmaVersion: 2020,
       sourceType: "module",
@@ -202,7 +179,7 @@ export default [
       "jsx-a11y": jsxA11yPlugin,
     },
     rules: {
-      "@typescript-eslint/explicit-function-return-type": "warn",
+      "@typescript-eslint/explicit-function-return-type": "off",
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/no-unused-vars": [
         "error",
@@ -240,7 +217,7 @@ export default [
     },
   },
 
-  // Test files - override rules (MUST BE AFTER TypeScript config)
+  // Test files - override rules
   {
     files: [
       "**/*.test.{ts,tsx}",

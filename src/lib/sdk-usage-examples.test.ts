@@ -266,7 +266,7 @@ describe("SDK Usage Patterns & Best Practices Guide - Verified Examples", () => 
       expect(config.enableThrottling).toBe(true);
       expect(config.throttleMaxRequests).toBe(100);
       expect(config.throttleWindowMs).toBe(60000);
-      expect(config.requestIdGenerator?.()).toBe("req-trace-999");
+      expect((config.requestIdGenerator as any)?.()).toBe("req-trace-999");
       expect(config.debug).toBe(true);
     });
   });

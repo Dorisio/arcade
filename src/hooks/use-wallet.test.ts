@@ -7,10 +7,16 @@ import { useWalletPreferenceStore } from "@/stores/wallet-preference-store";
 
 const mockGenerateNonce = vi.fn();
 const mockGetChallenge = vi.fn();
-const mockVerifyWallet = vi.fn<
-  [{ publicKey: string; signature: string; nonce: string }],
-  Promise<{ verified: boolean; walletId: string }>
->();
+const mockVerifyWallet = vi.fn(
+  async (_payload: {
+    publicKey: string;
+    signature: string;
+    nonce: string;
+  }) => ({
+    verified: true,
+    walletId: "1",
+  }),
+);
 const mockListWallets = vi.fn();
 const mockSelectWallet = vi.fn();
 const mockUnlinkWallet = vi.fn();
@@ -460,7 +466,9 @@ describe("useWallet Hook", () => {
       mockVerifyWallet.mockResolvedValueOnce({ verified: true, walletId: "1" });
 
       const { result } = renderHook(() => useWallet());
-      const verifyResult = await result.current.verifyWallet(verifyPayload);
+      const verifyResult = await result.current.verifyWallet(
+        verifyPayload as any,
+      );
 
       expect(mockVerifyWallet).toHaveBeenCalledWith(verifyPayload);
       expect(verifyResult).toEqual({ verified: true, walletId: "1" });
@@ -478,9 +486,9 @@ describe("useWallet Hook", () => {
 
       const { result } = renderHook(() => useWallet());
 
-      await expect(result.current.verifyWallet(verifyPayload)).rejects.toThrow(
-        "Signature verification failed",
-      );
+      await expect(
+        result.current.verifyWallet(verifyPayload as any),
+      ).rejects.toThrow("Signature verification failed");
       expect(mockVerifyWallet).toHaveBeenCalledWith(verifyPayload);
     });
 
