@@ -27,6 +27,14 @@ import {
   // decodeCursor,
 } from "dorisio-sdk";
 
+// Mock the SDK client so it doesn't try to initialize with real network config
+vi.mock("@/lib/sdk-client", () => ({
+  initSDKClient: vi.fn(),
+  getSDKClient: vi.fn(),
+  updateSDKToken: vi.fn(),
+  resetSDKClient: vi.fn(),
+}));
+
 describe("SDK Usage Patterns & Best Practices Guide - Verified Examples", () => {
   beforeEach(() => {
     vi.clearAllMocks();

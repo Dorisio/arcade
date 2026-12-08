@@ -153,8 +153,8 @@ export const useAuthStore = create<AuthStore>()(
         // it gates the entire app's render (see providers.tsx), so an SDK
         // client error must never leave the app stuck on the loading spinner.
 
-        // Only sync SDK token in browser environments, not in tests or server
-        if (typeof window !== "undefined" && !process.env.VITEST) {
+        // Only sync SDK token in browser environments, not on server
+        if (typeof window !== "undefined") {
           try {
             updateSDKToken(state?.token ?? null);
           } catch (error) {
