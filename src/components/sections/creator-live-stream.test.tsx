@@ -16,7 +16,7 @@ describe("CreatorLiveStreamSection", () => {
     );
 
     expect(screen.getByText("LIVE")).toBeInTheDocument();
-    expect(screen.getByLabelText("1,250 viewers")).toBeInTheDocument();
+    expect(screen.getByLabelText("1250 viewers")).toBeInTheDocument();
     // Test iframe attributes without waiting for external loads
     const videoIframe = document.querySelector(
       'iframe[title*="Twitch live video"]',

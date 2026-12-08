@@ -114,11 +114,7 @@ export function WalletManager({
           />
           <div>
             <p className="text-sm font-semibold">Error loading wallets</p>
-            <p className="text-sm">
-              {typeof error === "string"
-                ? error
-                : error?.message || "Unknown error"}
-            </p>
+            <p className="text-sm">{error || "Unknown error"}</p>
           </div>
         </div>
       </div>
