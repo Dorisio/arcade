@@ -21,6 +21,13 @@ import {
 import { useAuthStore } from "@/stores/auth-store";
 import CreatorDashboardPage from "../page";
 
+// Mock dorisio-sdk/react to prevent network requests and SDK initialization
+vi.mock("dorisio-sdk/react", () => ({
+  useCreatorBalance: vi.fn(),
+  useTransactionHistory: vi.fn(),
+  useWallet: vi.fn(),
+}));
+
 // Mock the SDK client so it doesn't try to initialize with the auth store during tests
 vi.mock("@/lib/sdk-client", () => ({
   initSDKClient: vi.fn(),
