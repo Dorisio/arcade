@@ -17,9 +17,17 @@ export class DorisioClient {
 export class DorisioError extends Error {
   code?: string;
   statusCode?: number;
-  constructor(message: string, code?: string) {
+  requestId?: string;
+  constructor(
+    message: string,
+    statusCode?: number,
+    code?: string,
+    requestId?: string,
+  ) {
     super(message);
+    this.statusCode = statusCode;
     this.code = code;
+    this.requestId = requestId;
   }
 }
 
