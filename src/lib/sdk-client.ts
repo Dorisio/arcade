@@ -3,7 +3,7 @@
  * Singleton SDK instance for the application with token management
  */
 
-import { DorisioClient } from "dorisio-sdk";
+import { DorisioClient } from "dorisio-runtime";
 import { useAuthStore } from "@/stores/auth-store";
 import { ENDPOINT_TIMEOUTS } from "@/lib/request-timeout";
 import { installRequestTracing } from "@/lib/request-tracing";

@@ -3,7 +3,7 @@
  * Enables standalone frontend builds and type-checking when SDK is an uncompiled sibling.
  */
 
-declare module 'dorisio-sdk' {
+declare module "dorisio-runtime" {
   export interface ClientConfig {
     apiUrl?: string;
     apiKey?: string;
@@ -17,7 +17,13 @@ declare module 'dorisio-sdk' {
   export interface Notification {
     id: string;
     userId: string;
-    type: 'tip' | 'subscription' | 'milestone' | 'system' | 'collaboration' | 'commission';
+    type:
+      | "tip"
+      | "subscription"
+      | "milestone"
+      | "system"
+      | "collaboration"
+      | "commission";
     title: string;
     message: string;
     read: boolean;
@@ -40,7 +46,7 @@ declare module 'dorisio-sdk' {
     senderUsername?: string;
     amount: number;
     message?: string;
-    status: 'pending' | 'confirmed' | 'failed';
+    status: "pending" | "confirmed" | "failed";
     createdAt: string;
     stellarTxHash?: string | null;
   }
@@ -63,7 +69,12 @@ declare module 'dorisio-sdk' {
     statusCode?: number;
     code?: string;
     requestId?: string;
-    constructor(message: string, statusCode?: number, code?: string, requestId?: string);
+    constructor(
+      message: string,
+      statusCode?: number,
+      code?: string,
+      requestId?: string,
+    );
   }
 
   export interface CreatorListResponse {
@@ -81,18 +92,29 @@ declare module 'dorisio-sdk' {
     getConfig(): ClientConfig;
     getCreatorProfile(username: string): Promise<unknown>;
     createTip(payload: CreateTipRequest): Promise<Transaction>;
-    listCreators(params?: Record<string, unknown>): Promise<CreatorListResponse>;
-    getNotifications(userIdOrParams?: string | Record<string, unknown>): Promise<Notification[]>;
+    listCreators(
+      params?: Record<string, unknown>,
+    ): Promise<CreatorListResponse>;
+    getNotifications(
+      userIdOrParams?: string | Record<string, unknown>,
+    ): Promise<Notification[]>;
     markNotificationAsRead(id: string): Promise<unknown>;
-    markAllNotificationsAsRead(userIdOrParams?: string | Record<string, unknown>): Promise<unknown>;
+    markAllNotificationsAsRead(
+      userIdOrParams?: string | Record<string, unknown>,
+    ): Promise<unknown>;
     isTransactionVerified(transactionId: string): Promise<boolean>;
     [key: string]: unknown;
   }
 }
 
-declare module 'dorisio-sdk/react' {
-  import type { ReactNode } from 'react';
-  import type { DorisioClient, Transaction, Wallet, CreateTipRequest } from 'dorisio-sdk';
+declare module "dorisio-runtime/react" {
+  import type { ReactNode } from "react";
+  import type {
+    DorisioClient,
+    Transaction,
+    Wallet,
+    CreateTipRequest,
+  } from "dorisio-runtime";
 
   export interface DorisioProviderProps {
     client: DorisioClient;
@@ -121,7 +143,7 @@ declare module 'dorisio-sdk/react' {
     unlinkWallet: (walletId: string) => Promise<void>;
     renameWallet: (walletId: string, name: string) => Promise<Wallet>;
     getBalance: (
-      walletId?: string
+      walletId?: string,
     ) => Promise<{ available: number; pending: number; total: number }>;
     reset: () => void;
   };
@@ -155,7 +177,10 @@ declare module 'dorisio-sdk/react' {
     reset?: () => void;
   };
 
-  export function useTransactionHistory(params?: { page?: number; pageSize?: number }): {
+  export function useTransactionHistory(params?: {
+    page?: number;
+    pageSize?: number;
+  }): {
     transactions: Transaction[];
     total: number;
     page: number;

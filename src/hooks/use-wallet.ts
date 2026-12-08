@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useMemo, useState } from "react";
-import { useWallet as sdkUseWallet } from "dorisio-sdk/react";
+import { useWallet as sdkUseWallet } from "dorisio-runtime/react";
 import { useWalletPreferenceStore } from "@/stores/wallet-preference-store";
 
 export interface WalletInfo {

@@ -3,8 +3,8 @@
  * Wrapper around SDK's useCreateTip hook with frontend-specific types
  */
 
-import { useCreateTip as sdkUseCreateTip } from 'dorisio-sdk/react';
-import type { Transaction } from 'dorisio-sdk';
+import { useCreateTip as sdkUseCreateTip } from 'dorisio-runtime/react';
+import type { Transaction } from 'dorisio-runtime';
 
 export interface CreateTipPayload {
   creatorId: string;
