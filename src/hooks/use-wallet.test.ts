@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
+
+// Mock the SDK hooks so they can be spied on with vi.mocked()
+vi.mock("dorisio-sdk/react");
+
 import { useWallet as sdkUseWallet } from "dorisio-sdk/react";
 import type { Wallet } from "dorisio-sdk";
 import { mapWalletError, useWallet, type WalletInfo } from "./use-wallet";
@@ -23,10 +27,6 @@ const mockUnlinkWallet = vi.fn();
 const mockRenameWallet = vi.fn();
 const mockGetBalance = vi.fn();
 const mockReset = vi.fn();
-
-vi.mock("dorisio-sdk/react", () => ({
-  useWallet: vi.fn(),
-}));
 
 type SDKWalletResult = ReturnType<typeof sdkUseWallet>;
 

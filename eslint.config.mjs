@@ -126,7 +126,7 @@ export default [
 
   // CommonJS config files
   {
-    files: ["next.config.cjs", "postcss.config.js", "config/lighthouserc.cjs"],
+    files: ["next.config.cjs", "postcss.config.cjs", "config/lighthouserc.cjs"],
     languageOptions: {
       ecmaVersion: 2020,
       sourceType: "commonjs",

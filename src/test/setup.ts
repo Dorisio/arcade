@@ -1,7 +1,7 @@
-import '@testing-library/jest-dom';
-import { expect, afterEach, vi } from 'vitest';
-import { cleanup, renderHook as rtlRenderHook } from '@testing-library/react';
-import * as matchers from '@testing-library/jest-dom/matchers';
+import "@testing-library/jest-dom";
+import { expect, afterEach, vi } from "vitest";
+import { cleanup, renderHook as rtlRenderHook } from "@testing-library/react";
+import * as matchers from "@testing-library/jest-dom/matchers";
 
 // Extend vitest matchers with jest-dom matchers
 expect.extend(matchers);
@@ -11,8 +11,10 @@ expect.extend(matchers);
 // the full jest-dom matcher set rather than a hand-picked subset here.
 
 // Expose renderHook globally for vitest globals mode
-if (typeof globalThis !== 'undefined') {
-  const global = globalThis as typeof globalThis & { renderHook: typeof rtlRenderHook };
+if (typeof globalThis !== "undefined") {
+  const global = globalThis as typeof globalThis & {
+    renderHook: typeof rtlRenderHook;
+  };
   global.renderHook = rtlRenderHook;
 }
 
@@ -22,7 +24,7 @@ afterEach(() => {
 });
 
 // Mock window.matchMedia
-Object.defineProperty(window, 'matchMedia', {
+Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: vi.fn().mockImplementation((query: string) => ({
     matches: false,
@@ -44,7 +46,7 @@ class IntersectionObserverMock {
   disconnect = vi.fn();
 }
 
-Object.defineProperty(window, 'IntersectionObserver', {
+Object.defineProperty(window, "IntersectionObserver", {
   writable: true,
   configurable: true,
   value: IntersectionObserverMock,
@@ -101,7 +103,7 @@ export interface RenderBenchmarkOptions {
 export function benchmarkRender(
   name: string,
   render: () => void,
-  options: RenderBenchmarkOptions = {}
+  options: RenderBenchmarkOptions = {},
 ): RenderBenchmarkResult {
   const { warmUp = 3, iterations = 10, thresholdMs } = options;
 
@@ -118,7 +120,8 @@ export function benchmarkRender(
 
   const sorted = [...samples].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
-  const medianMs = sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+  const medianMs =
+    sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
 
   const result: RenderBenchmarkResult = {
     name,
@@ -128,10 +131,10 @@ export function benchmarkRender(
     iterations,
   };
 
-  if (typeof thresholdMs === 'number') {
+  if (typeof thresholdMs === "number") {
     expect(
       result.medianMs,
-      `[${name}] median render time ${result.medianMs.toFixed(2)}ms exceeds threshold ${thresholdMs}ms`
+      `[${name}] median render time ${result.medianMs.toFixed(2)}ms exceeds threshold ${thresholdMs}ms`,
     ).toBeLessThan(thresholdMs);
   }
 
@@ -145,17 +148,17 @@ export function benchmarkRender(
 export function assertNoRegression(
   current: RenderBenchmarkResult,
   baseline: RenderBenchmarkResult,
-  allowedRegressionPercent = 20
+  allowedRegressionPercent = 20,
 ): void {
   const allowedMax = baseline.medianMs * (1 + allowedRegressionPercent / 100);
   expect(
     current.medianMs,
-    `[${current.name}] median ${current.medianMs.toFixed(2)}ms regressed from baseline ${baseline.medianMs.toFixed(2)}ms`
+    `[${current.name}] median ${current.medianMs.toFixed(2)}ms regressed from baseline ${baseline.medianMs.toFixed(2)}ms`,
   ).toBeLessThan(allowedMax);
 }
 
 // Expose benchmark helpers globally for vitest globals mode.
-if (typeof globalThis !== 'undefined') {
+if (typeof globalThis !== "undefined") {
   const global = globalThis as typeof globalThis & {
     benchmarkRender: typeof benchmarkRender;
     assertNoRegression: typeof assertNoRegression;
