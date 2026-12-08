@@ -3,12 +3,12 @@
  * Displays and manages user's connected wallets with full error state UI.
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useWallet } from '@/hooks/use-wallet';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { useState } from "react";
+import { useWallet } from "@/hooks/use-wallet";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import {
   Modal,
   ModalTrigger,
@@ -17,27 +17,38 @@ import {
   ModalTitle,
   ModalDescription,
   ModalFooter,
-} from '@/components/ui/modal';
-import { Wallet, Trash2, Check, AlertCircle } from 'lucide-react';
+} from "@/components/ui/modal";
+import { Wallet, Trash2, Check, AlertCircle } from "lucide-react";
 
 export interface WalletManagerProps {
   onWalletSelect?: (walletId: string) => void;
 }
 
-export function WalletManager({ onWalletSelect }: WalletManagerProps): JSX.Element {
-  const { wallets, selectedWallet, loading, error, selectWallet, disconnectWallet } = useWallet();
+export function WalletManager({
+  onWalletSelect,
+}: WalletManagerProps): JSX.Element {
+  const {
+    wallets,
+    selectedWallet,
+    loading,
+    error,
+    selectWallet,
+    disconnectWallet,
+  } = useWallet();
 
   // Per-wallet operation state: tracks loading and inline error per wallet ID.
   const [operationState, setOperationState] = useState<
     Record<string, { loading: boolean; error: string | null }>
   >({});
 
-  const getOpState = (walletId: string): { loading: boolean; error: string | null } =>
+  const getOpState = (
+    walletId: string,
+  ): { loading: boolean; error: string | null } =>
     operationState[walletId] ?? { loading: false, error: null };
 
   const setOpState = (
     walletId: string,
-    update: Partial<{ loading: boolean; error: string | null }>
+    update: Partial<{ loading: boolean; error: string | null }>,
   ): void => {
     setOperationState((prev) => ({
       ...prev,
@@ -45,7 +56,8 @@ export function WalletManager({ onWalletSelect }: WalletManagerProps): JSX.Eleme
     }));
   };
 
-  const clearOpError = (walletId: string): void => setOpState(walletId, { error: null });
+  const clearOpError = (walletId: string): void =>
+    setOpState(walletId, { error: null });
 
   const handleSelectWallet = (walletId: string): void => {
     const wallet = wallets.find((w) => w.id === walletId);
@@ -64,7 +76,8 @@ export function WalletManager({ onWalletSelect }: WalletManagerProps): JSX.Eleme
     } catch (err) {
       // The hook already fired a toast. Store the message inline as well
       // so the UI reflects the failure without relying solely on the toast.
-      const message = err instanceof Error ? err.message : 'Failed to disconnect wallet.';
+      const message =
+        err instanceof Error ? err.message : "Failed to disconnect wallet.";
       setOpState(walletId, { loading: false, error: message });
     }
   };
@@ -95,10 +108,17 @@ export function WalletManager({ onWalletSelect }: WalletManagerProps): JSX.Eleme
         aria-live="assertive"
       >
         <div className="flex items-start gap-2">
-          <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" aria-hidden="true" />
+          <AlertCircle
+            className="h-4 w-4 mt-0.5 flex-shrink-0"
+            aria-hidden="true"
+          />
           <div>
             <p className="text-sm font-semibold">Error loading wallets</p>
-            <p className="text-sm">{error?.message || 'Unknown error'}</p>
+            <p className="text-sm">
+              {typeof error === "string"
+                ? error
+                : error?.message || "Unknown error"}
+            </p>
           </div>
         </div>
       </div>
@@ -110,7 +130,9 @@ export function WalletManager({ onWalletSelect }: WalletManagerProps): JSX.Eleme
       <Card className="p-6 text-center">
         <Wallet className="h-12 w-12 mx-auto text-muted-foreground mb-2 opacity-50" />
         <p className="text-muted-foreground">No wallets connected</p>
-        <p className="text-xs text-muted-foreground mt-1">Connect a wallet to get started</p>
+        <p className="text-xs text-muted-foreground mt-1">
+          Connect a wallet to get started
+        </p>
       </Card>
     );
   }
@@ -127,9 +149,9 @@ export function WalletManager({ onWalletSelect }: WalletManagerProps): JSX.Eleme
             key={wallet.id}
             className={`p-4 transition ${
               selectedWallet?.id === wallet.id
-                ? 'border-primary bg-primary/5'
-                : 'hover:border-primary/50'
-            } ${isWalletBusy ? 'opacity-70 pointer-events-none' : 'cursor-pointer'}`}
+                ? "border-primary bg-primary/5"
+                : "hover:border-primary/50"
+            } ${isWalletBusy ? "opacity-70 pointer-events-none" : "cursor-pointer"}`}
             onClick={() => !isWalletBusy && handleSelectWallet(wallet.id)}
             role="button"
             tabIndex={isWalletBusy ? -1 : 0}
@@ -149,7 +171,9 @@ export function WalletManager({ onWalletSelect }: WalletManagerProps): JSX.Eleme
                   <p className="font-medium truncate">
                     {wallet.name || `Wallet ${wallet.publicKey.slice(0, 8)}...`}
                   </p>
-                  <p className="text-xs text-muted-foreground truncate">{wallet.publicKey}</p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {wallet.publicKey}
+                  </p>
                   {wallet.verified && (
                     <span className="inline-block mt-2 text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
                       ✓ Verified
@@ -191,7 +215,7 @@ export function WalletManager({ onWalletSelect }: WalletManagerProps): JSX.Eleme
                       e.stopPropagation();
                     }}
                     className="p-2 hover:bg-red-50 hover:text-red-600 rounded transition disabled:opacity-40 disabled:cursor-not-allowed"
-                    aria-label={`Delete ${wallet.name || 'wallet'}`}
+                    aria-label={`Delete ${wallet.name || "wallet"}`}
                     disabled={isWalletBusy}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -201,7 +225,8 @@ export function WalletManager({ onWalletSelect }: WalletManagerProps): JSX.Eleme
                   <ModalHeader>
                     <ModalTitle>Disconnect Wallet?</ModalTitle>
                     <ModalDescription>
-                      This action will disconnect {wallet.name || 'this wallet'} from your account.
+                      This action will disconnect {wallet.name || "this wallet"}{" "}
+                      from your account.
                     </ModalDescription>
                   </ModalHeader>
                   <ModalFooter>
@@ -212,7 +237,7 @@ export function WalletManager({ onWalletSelect }: WalletManagerProps): JSX.Eleme
                       disabled={isWalletBusy}
                       aria-busy={isWalletBusy}
                     >
-                      {isWalletBusy ? 'Disconnecting...' : 'Disconnect'}
+                      {isWalletBusy ? "Disconnecting..." : "Disconnect"}
                     </Button>
                   </ModalFooter>
                 </ModalContent>

@@ -9,18 +9,47 @@ exports[`stable UI snapshots > captures the creator search controls 1`] = `
       class="flex gap-4"
     >
       <div
-        class="flex-1"
+        class="relative flex-1"
       >
-        <input
-          aria-label="Search creators"
-          class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
-          placeholder="Search creators..."
-          type="text"
-          value=""
-        />
+        <div
+          class="relative flex items-center"
+        >
+          <svg
+            class="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="11"
+              cy="11"
+              r="8"
+            />
+            <path
+              d="m21 21-4.3-4.3"
+            />
+          </svg>
+          <input
+            aria-autocomplete="list"
+            aria-controls="creator-search-suggestions"
+            aria-expanded="false"
+            aria-label="Search creators"
+            class="w-full border rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary bg-background"
+            placeholder="Search creators..."
+            role="combobox"
+            type="text"
+            value=""
+          />
+        </div>
       </div>
       <label
-        class="flex items-center gap-2 px-4 py-2 border rounded-lg cursor-pointer hover:bg-muted transition"
+        class="flex items-center gap-2 px-4 py-2 border rounded-lg cursor-pointer hover:bg-muted transition shrink-0"
       >
         <input
           class="w-4 h-4"
@@ -44,7 +73,7 @@ exports[`stable UI snapshots > captures the creator search controls 1`] = `
           Min earnings
         </label>
         <input
-          class="block mt-1 px-2 py-1.5 border rounded text-sm w-32"
+          class="block mt-1 px-2 py-1.5 border rounded text-sm w-32 bg-background"
           id="creator-min-earnings"
           min="0"
           placeholder="0"
@@ -61,7 +90,7 @@ exports[`stable UI snapshots > captures the creator search controls 1`] = `
           Max earnings
         </label>
         <input
-          class="block mt-1 px-2 py-1.5 border rounded text-sm w-32"
+          class="block mt-1 px-2 py-1.5 border rounded text-sm w-32 bg-background"
           id="creator-max-earnings"
           min="0"
           placeholder="Any"
@@ -78,7 +107,7 @@ exports[`stable UI snapshots > captures the creator search controls 1`] = `
           Sort by
         </label>
         <select
-          class="block mt-1 px-2 py-1.5 border rounded text-sm"
+          class="block mt-1 px-2 py-1.5 border rounded text-sm bg-background"
           id="creator-sort"
         >
           <option

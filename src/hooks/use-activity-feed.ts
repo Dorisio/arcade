@@ -3,9 +3,13 @@
  * Fetches and manages activity feed data with pagination and filtering
  */
 
-import { useState, useCallback } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import type { ActivityFeedItem, ActivityFeedFilters, ActivityFeedResponse } from '@/types';
+import { useState, useCallback, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type {
+  ActivityFeedItem,
+  ActivityFeedFilters,
+  ActivityFeedResponse,
+} from "@/types";
 
 interface UseActivityFeedOptions {
   initialPageSize?: number;
@@ -26,15 +30,16 @@ interface UseActivityFeedResult {
 }
 
 export function useActivityFeed(
-  options: UseActivityFeedOptions = {}
+  options: UseActivityFeedOptions = {},
 ): UseActivityFeedResult {
   const { initialPageSize = 10, enabled = true } = options;
 
   const [page, setPage] = useState(1);
   const [filters, setFiltersState] = useState<ActivityFeedFilters>({});
+  const [allItems, setAllItems] = useState<ActivityFeedItem[]>([]);
 
   // Build query key based on current filters and page
-  const queryKey = ['activityFeed', page, filters];
+  const queryKey = ["activityFeed", page, filters];
 
   const {
     data: response,
@@ -50,17 +55,17 @@ export function useActivityFeed(
       });
 
       if (filters.type) {
-        params.append('type', filters.type);
+        params.append("type", filters.type);
       }
 
       if (filters.creatorId) {
-        params.append('creatorId', filters.creatorId);
+        params.append("creatorId", filters.creatorId);
       }
 
       const response = await fetch(`/api/activity/feed?${params.toString()}`);
 
       if (!response.ok) {
-        throw new Error('Failed to fetch activity feed');
+        throw new Error("Failed to fetch activity feed");
       }
 
       return response.json();
@@ -69,7 +74,19 @@ export function useActivityFeed(
     staleTime: 30_000, // 30 seconds
   });
 
-  const items = response?.items || [];
+  // Accumulate items when page changes
+  useMemo(() => {
+    if (response?.items) {
+      if (page === 1) {
+        // Reset for new filter/page 1
+        setAllItems(response.items);
+      } else {
+        // Append new items
+        setAllItems((prev) => [...prev, ...response.items]);
+      }
+    }
+  }, [response, page]);
+
   const hasMore = response?.hasMore || false;
   const total = response?.total || 0;
 
@@ -79,16 +96,14 @@ export function useActivityFeed(
     }
   }, [loading, hasMore]);
 
-  const setFilters = useCallback(
-    (newFilters: ActivityFeedFilters) => {
-      setFiltersState(newFilters);
-      setPage(1); // Reset to first page when filters change
-    },
-    []
-  );
+  const setFilters = useCallback((newFilters: ActivityFeedFilters) => {
+    setFiltersState(newFilters);
+    setPage(1); // Reset to first page when filters change
+    setAllItems([]); // Clear accumulated items
+  }, []);
 
   return {
-    items,
+    items: allItems,
     loading,
     error: error as Error | null,
     hasMore,

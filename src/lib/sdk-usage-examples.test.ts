@@ -142,7 +142,9 @@ describe("SDK Usage Patterns & Best Practices Guide - Verified Examples", () => 
       let attempts = 0;
       const fn = async () => {
         attempts++;
-        throw new DorisioError("Invalid tip amount");
+        const err = new DorisioError("Invalid tip amount", "VALIDATION_ERROR");
+        (err as any).statusCode = 400; // 4xx error should not be retried
+        throw err;
       };
 
       await expect(
@@ -321,7 +323,6 @@ describe("SDK Usage Patterns & Best Practices Guide - Verified Examples", () => 
       // Step 4: Validate error handling when signature challenge is expired
       const expiredError = new DorisioError(
         "Challenge expired",
-        400,
         "CHALLENGE_EXPIRED",
       );
       expect(expiredError.code).toBe("CHALLENGE_EXPIRED");

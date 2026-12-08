@@ -153,11 +153,7 @@ export const useAuthStore = create<AuthStore>()(
         // it gates the entire app's render (see providers.tsx), so an SDK
         // client error must never leave the app stuck on the loading spinner.
         try {
-          // Skip SDK initialization during tests to avoid network connection attempts.
-          // The SDK client is mocked in tests, so this is safe.
-          if (typeof process !== "undefined" && process.env.VITEST !== "true") {
-            updateSDKToken(state?.token ?? null);
-          }
+          updateSDKToken(state?.token ?? null);
         } catch (error) {
           console.error(
             "Failed to sync SDK client token during auth rehydration:",

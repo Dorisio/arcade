@@ -21,6 +21,15 @@ import {
 import { useAuthStore } from "@/stores/auth-store";
 import CreatorDashboardPage from "../page";
 
+// Mock the SDK client so it doesn't try to initialize with the auth store during tests
+vi.mock("@/lib/sdk-client", () => ({
+  initSDKClient: vi.fn(),
+  getSDKClient: vi.fn(),
+  updateSDKToken: vi.fn(),
+  resetSDKClient: vi.fn(),
+  useSDKClient: vi.fn(),
+}));
+
 // Mock fetchCreatorAnalytics to prevent network requests during tests
 vi.mock("@/hooks/use-creator-analytics", () => ({
   fetchCreatorAnalytics: vi.fn().mockResolvedValue({

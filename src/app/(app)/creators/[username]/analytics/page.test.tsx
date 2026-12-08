@@ -164,17 +164,11 @@ describe("CreatorAnalyticsPage", () => {
     const user = userEvent.setup();
     renderWithProviders(<CreatorAnalyticsPage />);
 
-    expect(useCreatorAnalyticsMock).toHaveBeenCalledWith(
-      "alice",
-      expect.objectContaining({ preset: "30d" }),
-    );
+    expect(useCreatorAnalyticsMock).toHaveBeenCalledWith("alice", "30d");
 
     await user.click(screen.getByRole("button", { name: "90 Days" }));
 
-    expect(useCreatorAnalyticsMock).toHaveBeenCalledWith(
-      "alice",
-      expect.objectContaining({ preset: "90d" }),
-    );
+    expect(useCreatorAnalyticsMock).toHaveBeenCalledWith("alice", "90d");
   });
 
   it("exports a CSV with the currently loaded data and range when Export CSV is clicked", async (): Promise<void> => {

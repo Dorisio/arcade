@@ -41,5 +41,8 @@ Thumbs.db
 
 fix.md
 
+# Workflow artifacts (agent-generated task files)
+.agents/
+
 # GitGuardian workflow (kept locally for secret management)
 .github/workflows/gitguardian.yml
