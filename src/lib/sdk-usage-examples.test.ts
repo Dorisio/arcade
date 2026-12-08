@@ -28,12 +28,47 @@ import {
 } from "dorisio-sdk";
 
 // Mock the SDK client so it doesn't try to initialize with real network config
-vi.mock("@/lib/sdk-client", () => ({
-  initSDKClient: vi.fn(),
-  getSDKClient: vi.fn(),
-  updateSDKToken: vi.fn(),
-  resetSDKClient: vi.fn(),
-}));
+vi.mock("@/lib/sdk-client", () => {
+  let currentConfig = {
+    baseUrl: "http://localhost:3000",
+    timeout: 30000,
+    token: undefined,
+  };
+
+  const mockClient = {
+    getConfig: vi.fn(() => currentConfig),
+    setToken: vi.fn((token: string) => {
+      currentConfig.token = token;
+    }),
+    clearToken: vi.fn(() => {
+      currentConfig.token = undefined;
+    }),
+  };
+
+  return {
+    initSDKClient: vi.fn((token?: string) => {
+      if (token) {
+        currentConfig.token = token;
+      }
+      return mockClient;
+    }),
+    getSDKClient: vi.fn(() => mockClient),
+    updateSDKToken: vi.fn((token: string | null) => {
+      if (token === null) {
+        currentConfig.token = undefined;
+      } else {
+        currentConfig.token = token;
+      }
+    }),
+    resetSDKClient: vi.fn(() => {
+      currentConfig = {
+        baseUrl: "http://localhost:3000",
+        timeout: 30000,
+        token: undefined,
+      };
+    }),
+  };
+});
 
 describe("SDK Usage Patterns & Best Practices Guide - Verified Examples", () => {
   beforeEach(() => {
