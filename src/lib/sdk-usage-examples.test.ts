@@ -29,7 +29,11 @@ import {
 
 // Mock the SDK client so it doesn't try to initialize with real network config
 vi.mock("@/lib/sdk-client", () => {
-  let currentConfig = {
+  let currentConfig: {
+    baseUrl: string;
+    timeout: number;
+    token?: string;
+  } = {
     baseUrl: "http://localhost:3000",
     timeout: 30000,
     token: undefined,
