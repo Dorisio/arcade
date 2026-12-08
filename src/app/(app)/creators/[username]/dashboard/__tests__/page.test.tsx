@@ -21,6 +21,20 @@ import {
 import { useAuthStore } from "@/stores/auth-store";
 import CreatorDashboardPage from "../page";
 
+// Mock fetchCreatorAnalytics to prevent network requests during tests
+vi.mock("@/hooks/use-creator-analytics", () => ({
+  fetchCreatorAnalytics: vi.fn().mockResolvedValue({
+    timeRange: { startDate: "", endDate: "" },
+    totalEarnings: 0,
+    averageTip: 0,
+    totalTips: 0,
+    newSupporters: 0,
+    earningsTrend: [],
+    sourceBreakdown: [],
+    topTippers: [],
+  }),
+}));
+
 const replace = vi.fn();
 
 function render(
@@ -138,7 +152,15 @@ function walletResult(
 
 vi.mock("dorisio-sdk/react", () => ({
   useDorisio: vi.fn(() => ({
-    client: { isTransactionVerified: vi.fn() },
+    client: {
+      isTransactionVerified: vi.fn(),
+      getCreatorProfile: vi.fn().mockResolvedValue({
+        id: "creator-id",
+        username: "testcreator",
+        displayName: "Test Creator",
+        userId: "u1",
+      }),
+    },
   })),
   useCreatorBalance: vi.fn(() => ({
     balance: null,

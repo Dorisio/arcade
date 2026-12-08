@@ -3,10 +3,10 @@
  * Singleton SDK instance for the application with token management
  */
 
-import { DorisioClient } from 'dorisio-sdk';
-import { useAuthStore } from '@/stores/auth-store';
-import { ENDPOINT_TIMEOUTS } from '@/lib/request-timeout';
-import { installRequestTracing } from '@/lib/request-tracing';
+import { DorisioClient } from "dorisio-sdk";
+import { useAuthStore } from "@/stores/auth-store";
+import { ENDPOINT_TIMEOUTS } from "@/lib/request-timeout";
+import { installRequestTracing } from "@/lib/request-tracing";
 
 let sdkClient: DorisioClient | null = null;
 
@@ -15,12 +15,12 @@ let sdkClient: DorisioClient | null = null;
  * Uses NEXT_PUBLIC_API_URL env var, defaults to localhost:3000
  */
 function getBaseUrl(): string {
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     // Server-side: use backend environment or default
-    return process.env.API_URL || 'http://localhost:3000';
+    return process.env.API_URL || "http://localhost:3000";
   }
   // Client-side: use public env var
-  return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+  return process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 }
 
 /**
@@ -45,7 +45,9 @@ export function initSDKClient(token?: string): DorisioClient {
     token: authToken,
     timeout: ENDPOINT_TIMEOUTS.default,
   });
-  installRequestTracing(sdkClient as unknown as Parameters<typeof installRequestTracing>[0]);
+  installRequestTracing(
+    sdkClient as unknown as Parameters<typeof installRequestTracing>[0],
+  );
 
   return sdkClient;
 }

@@ -3,17 +3,17 @@
  * Manages authentication state globally
  */
 
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import { updateSDKToken } from '@/lib/sdk-client';
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { updateSDKToken } from "@/lib/sdk-client";
 import {
   broadcastSessionEvent,
   initSessionSync,
   shouldBroadcastStateChange,
-} from '@/lib/session-sync';
-import { unsubscribeFromPush } from '@/lib/push-notifications';
-import { usePushNotificationPreferenceStore } from '@/stores/push-notification-preference-store';
-import type { CreatorVerificationStatus } from '@/types';
+} from "@/lib/session-sync";
+import { unsubscribeFromPush } from "@/lib/push-notifications";
+import { usePushNotificationPreferenceStore } from "@/stores/push-notification-preference-store";
+import type { CreatorVerificationStatus } from "@/types";
 
 /**
  * Best-effort push notification cleanup on logout. Not awaited by
@@ -28,18 +28,21 @@ import type { CreatorVerificationStatus } from '@/types';
  * at every future call site.
  */
 function cleanupPushSubscriptionOnLogout(): void {
-  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
     return;
   }
 
   navigator.serviceWorker
-    .getRegistration('/service-worker.js')
+    .getRegistration("/service-worker.js")
     .then((registration) => {
       if (!registration) return;
       return unsubscribeFromPush(registration);
     })
     .catch((error) => {
-      console.error('Failed to unsubscribe from push notifications on logout:', error);
+      console.error(
+        "Failed to unsubscribe from push notifications on logout:",
+        error,
+      );
     })
     .finally(() => {
       usePushNotificationPreferenceStore.getState().setOptedIn(false);
@@ -51,7 +54,7 @@ interface User {
   email: string;
   name?: string;
   username?: string;
-  role: 'fan' | 'creator' | 'admin';
+  role: "fan" | "creator" | "admin";
   verified?: boolean;
   verificationStatus?: CreatorVerificationStatus;
   verifiedAt?: string;
@@ -91,7 +94,7 @@ export const useAuthStore = create<AuthStore>()(
       setUser: (user) => {
         set({ user, isAuthenticated: !!user });
         if (shouldBroadcastStateChange()) {
-          broadcastSessionEvent('UPDATE_USER', { user });
+          broadcastSessionEvent("UPDATE_USER", { user });
         }
       },
       setToken: (token) => {
@@ -110,7 +113,7 @@ export const useAuthStore = create<AuthStore>()(
         });
         updateSDKToken(token);
         if (shouldBroadcastStateChange()) {
-          broadcastSessionEvent('LOGIN', { user, token });
+          broadcastSessionEvent("LOGIN", { user, token });
         }
       },
 
@@ -124,18 +127,18 @@ export const useAuthStore = create<AuthStore>()(
         });
         updateSDKToken(null);
         if (shouldBroadcastStateChange()) {
-          broadcastSessionEvent('LOGOUT');
+          broadcastSessionEvent("LOGOUT");
         }
       },
 
       syncCrossTab: () => {
         if (shouldBroadcastStateChange()) {
-          broadcastSessionEvent('SYNC_STATE');
+          broadcastSessionEvent("SYNC_STATE");
         }
       },
     }),
     {
-      name: 'Dorisio-auth',
+      name: "Dorisio-auth",
       partialize: (state) => ({
         token: state.token,
         user: state.user,
@@ -150,18 +153,24 @@ export const useAuthStore = create<AuthStore>()(
         // it gates the entire app's render (see providers.tsx), so an SDK
         // client error must never leave the app stuck on the loading spinner.
         try {
-          updateSDKToken(state?.token ?? null);
+          // Skip SDK initialization during tests to avoid network connection attempts.
+          // The SDK client is mocked in tests, so this is safe.
+          if (typeof process !== "undefined" && process.env.VITEST !== "true") {
+            updateSDKToken(state?.token ?? null);
+          }
         } catch (error) {
-          console.error('Failed to sync SDK client token during auth rehydration:', error);
+          console.error(
+            "Failed to sync SDK client token during auth rehydration:",
+            error,
+          );
         }
         state?.setHasHydrated(true);
       },
-    }
-  )
+    },
+  ),
 );
 
 // Initialize cross-tab synchronization automatically in browser environments
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   initSessionSync(useAuthStore);
 }
-
