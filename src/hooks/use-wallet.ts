@@ -3,9 +3,9 @@
  * Wrapper around the SDK wallet hook with optimistic wallet updates.
  */
 
-import { useCallback, useMemo, useState } from 'react';
-import { useWallet as sdkUseWallet } from 'dorisio-sdk/react';
-import { useWalletPreferenceStore } from '@/stores/wallet-preference-store';
+import { useCallback, useMemo, useState } from "react";
+import { useWallet as sdkUseWallet } from "dorisio-sdk/react";
+import { useWalletPreferenceStore } from "@/stores/wallet-preference-store";
 
 export interface WalletInfo {
   id: string;
@@ -31,46 +31,53 @@ type OptimisticEntry = { disconnected?: true; name?: string };
 /** Maps SDK / network error codes/messages to user-friendly strings. */
 export function mapWalletError(err: unknown): string {
   if (!(err instanceof Error)) {
-    return 'An unexpected error occurred. Please try again.';
+    return "An unexpected error occurred. Please try again.";
   }
 
-  const code = ((err as Error & { code?: string }).code ?? '').toUpperCase();
+  const code = ((err as Error & { code?: string }).code ?? "").toUpperCase();
   const message = err.message.toLowerCase();
 
   // Specific SDK error codes
-  if (code === 'WALLET_NOT_FOUND') return 'Wallet not found. It may have already been removed.';
-  if (code === 'WALLET_ALREADY_LINKED')
-    return 'This wallet is already linked to your account.';
-  if (code === 'INVALID_SIGNATURE')
-    return 'Wallet verification failed: the signature is invalid. Please try again.';
-  if (code === 'CHALLENGE_EXPIRED')
-    return 'Verification challenge expired. Please start the verification process again.';
-  if (code === 'UNAUTHORIZED' || code === '401')
-    return 'Your session has expired. Please log in again.';
-  if (code === 'FORBIDDEN' || code === '403')
-    return 'You do not have permission to perform this action.';
-  if (code === 'RATE_LIMITED' || code === '429')
-    return 'Too many requests. Please wait a moment and try again.';
-  if (code === 'NETWORK_ERROR' || code === 'ECONNRESET' || code === 'ECONNREFUSED')
-    return 'Network error. Please check your connection and try again.';
-  if (code === 'TIMEOUT' || code === 'REQUEST_TIMEOUT')
-    return 'The request timed out. Please try again.';
-  if (code === 'SERVICE_UNAVAILABLE' || code === '503')
-    return 'Service temporarily unavailable. Please try again shortly.';
-  if (code === 'BLOCKCHAIN_TIMEOUT')
-    return 'Blockchain confirmation timed out. The transaction may still complete — check back shortly.';
+  if (code === "WALLET_NOT_FOUND")
+    return "Wallet not found. It may have already been removed.";
+  if (code === "WALLET_ALREADY_LINKED")
+    return "This wallet is already linked to your account.";
+  if (code === "INVALID_SIGNATURE")
+    return "Wallet verification failed: the signature is invalid. Please try again.";
+  if (code === "CHALLENGE_EXPIRED")
+    return "Verification challenge expired. Please start the verification process again.";
+  if (code === "UNAUTHORIZED" || code === "401")
+    return "Your session has expired. Please log in again.";
+  if (code === "FORBIDDEN" || code === "403")
+    return "You do not have permission to perform this action.";
+  if (code === "RATE_LIMITED" || code === "429")
+    return "Too many requests. Please wait a moment and try again.";
+  if (
+    code === "NETWORK_ERROR" ||
+    code === "ECONNRESET" ||
+    code === "ECONNREFUSED"
+  )
+    return "Network error. Please check your connection and try again.";
+  if (code === "TIMEOUT" || code === "REQUEST_TIMEOUT")
+    return "The request timed out. Please try again.";
+  if (code === "SERVICE_UNAVAILABLE" || code === "503")
+    return "Service temporarily unavailable. Please try again shortly.";
+  if (code === "BLOCKCHAIN_TIMEOUT")
+    return "Blockchain confirmation timed out. The transaction may still complete — check back shortly.";
 
   // Fallback: inspect message text
-  if (message.includes('network')) return 'Network error. Please check your connection and try again.';
-  if (message.includes('timeout')) return 'The request timed out. Please try again.';
-  if (message.includes('unauthorized') || message.includes('401'))
-    return 'Your session has expired. Please log in again.';
-  if (message.includes('invalid') && message.includes('wallet'))
-    return 'Invalid wallet address. Please ensure the wallet is correct.';
-  if (message.includes('signature'))
-    return 'Wallet verification failed: the signature is invalid. Please try again.';
+  if (message.includes("network"))
+    return "Network error. Please check your connection and try again.";
+  if (message.includes("timeout"))
+    return "The request timed out. Please try again.";
+  if (message.includes("unauthorized") || message.includes("401"))
+    return "Your session has expired. Please log in again.";
+  if (message.includes("invalid") && message.includes("wallet"))
+    return "Invalid wallet address. Please ensure the wallet is correct.";
+  if (message.includes("signature"))
+    return "Wallet verification failed: the signature is invalid. Please try again.";
 
-  return err.message || 'An unexpected error occurred. Please try again.';
+  return err.message || "An unexpected error occurred. Please try again.";
 }
 
 // ---------------------------------------------------------------------------
@@ -95,11 +102,14 @@ export function useWallet() {
     reset,
   } = sdkUseWallet();
 
-  const [optimistic, setOptimistic] = useState<Record<string, OptimisticEntry>>({});
-  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
-  const [actionError, setActionError] = useState<{ walletId: string; message: string } | null>(
-    null
+  const [optimistic, setOptimistic] = useState<Record<string, OptimisticEntry>>(
+    {},
   );
+  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
+  const [actionError, setActionError] = useState<{
+    walletId: string;
+    message: string;
+  } | null>(null);
 
   const clearOptimistic = useCallback((walletId: string) => {
     setOptimistic((prev) => {
@@ -135,7 +145,7 @@ export function useWallet() {
           name: optimistic[w.id]?.name ?? w.name ?? undefined,
           verified: w.verified || false,
         })),
-    [sdkWallets, optimistic]
+    [sdkWallets, optimistic],
   );
 
   const selectedWallet = sdkSelectedWallet
@@ -147,10 +157,18 @@ export function useWallet() {
       }
     : null;
 
-  const defaultWalletId = useWalletPreferenceStore((state) => state.defaultWalletId);
-  const setDefaultWalletId = useWalletPreferenceStore((state) => state.setDefaultWalletId);
-  const getPreferredWalletId = useWalletPreferenceStore((state) => state.getPreferredWalletId);
-  const setLastUsedWallet = useWalletPreferenceStore((state) => state.setLastUsedWallet);
+  const defaultWalletId = useWalletPreferenceStore(
+    (state) => state.defaultWalletId,
+  );
+  const setDefaultWalletId = useWalletPreferenceStore(
+    (state) => state.setDefaultWalletId,
+  );
+  const getPreferredWalletId = useWalletPreferenceStore(
+    (state) => state.getPreferredWalletId,
+  );
+  const setLastUsedWallet = useWalletPreferenceStore(
+    (state) => state.setLastUsedWallet,
+  );
   const preferredWallet = defaultWalletId
     ? (wallets.find((wallet) => wallet.id === defaultWalletId) ?? null)
     : null;
@@ -169,7 +187,10 @@ export function useWallet() {
    */
   const disconnectWallet = async (walletId: string) => {
     setActionError(null);
-    setOptimistic((prev) => ({ ...prev, [walletId]: { ...prev[walletId], disconnected: true } }));
+    setOptimistic((prev) => ({
+      ...prev,
+      [walletId]: { ...prev[walletId], disconnected: true },
+    }));
     setPending(walletId, true);
     try {
       await unlinkWallet(walletId);
@@ -181,7 +202,8 @@ export function useWallet() {
       clearOptimistic(walletId);
       setActionError({
         walletId,
-        message: err instanceof Error ? err.message : 'Failed to disconnect wallet',
+        message:
+          err instanceof Error ? err.message : "Failed to disconnect wallet",
       });
       throw err;
     } finally {
@@ -196,7 +218,10 @@ export function useWallet() {
    */
   const renameWallet = async (walletId: string, name: string) => {
     setActionError(null);
-    setOptimistic((prev) => ({ ...prev, [walletId]: { ...prev[walletId], name } }));
+    setOptimistic((prev) => ({
+      ...prev,
+      [walletId]: { ...prev[walletId], name },
+    }));
     setPending(walletId, true);
     try {
       await sdkRenameWallet(walletId, name);
@@ -205,7 +230,7 @@ export function useWallet() {
       clearOptimistic(walletId);
       setActionError({
         walletId,
-        message: err instanceof Error ? err.message : 'Failed to rename wallet',
+        message: err instanceof Error ? err.message : "Failed to rename wallet",
       });
       throw err;
     } finally {
@@ -213,15 +238,20 @@ export function useWallet() {
     }
   };
 
-  const isPending = useCallback((walletId: string) => pendingIds.has(walletId), [pendingIds]);
+  const isPending = useCallback(
+    (walletId: string) => pendingIds.has(walletId),
+    [pendingIds],
+  );
 
   const retryAction = useCallback(
     (walletId: string, name?: string) => {
       setActionError(null);
-      return name !== undefined ? renameWallet(walletId, name) : disconnectWallet(walletId);
+      return name !== undefined
+        ? renameWallet(walletId, name)
+        : disconnectWallet(walletId);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- disconnectWallet/renameWallet are stable per render; re-declaring them as deps would recreate retryAction on every optimistic-state change it itself causes.
-    []
+    [],
   );
 
   return {
@@ -229,7 +259,7 @@ export function useWallet() {
     selectedWallet,
     preferredWallet,
     loading,
-    error,
+    error: error ? mapWalletError(error) : undefined,
     fetchWallets: listWallets,
     generateNonce,
     getChallenge,
