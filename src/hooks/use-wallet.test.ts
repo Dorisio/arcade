@@ -7,7 +7,10 @@ import { useWalletPreferenceStore } from "@/stores/wallet-preference-store";
 
 const mockGenerateNonce = vi.fn();
 const mockGetChallenge = vi.fn();
-const mockVerifyWallet = vi.fn();
+const mockVerifyWallet = vi.fn<
+  [{ publicKey: string; signature: string; nonce: string }],
+  Promise<{ verified: boolean; walletId: string }>
+>();
 const mockListWallets = vi.fn();
 const mockSelectWallet = vi.fn();
 const mockUnlinkWallet = vi.fn();

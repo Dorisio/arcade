@@ -59,7 +59,9 @@ function balanceResult(
   overrides: Partial<ReturnType<typeof sdkUseCreatorBalance>> & {
     error?: string | Error | null;
   } = {},
-): ReturnType<typeof sdkUseCreatorBalance> {
+): Omit<ReturnType<typeof sdkUseCreatorBalance>, "error"> & {
+  error: Error | null;
+} {
   return {
     balance: (overrides as any).balance ?? undefined,
     loading: (overrides as any).loading ?? false,
@@ -74,14 +76,18 @@ function balanceResult(
     fetchBalance: (overrides as any).fetchBalance ?? vi.fn(),
     refetch: (overrides as any).refetch ?? vi.fn(),
     reset: (overrides as any).reset ?? vi.fn(),
-  } as unknown as ReturnType<typeof sdkUseCreatorBalance>;
+  } as Omit<ReturnType<typeof sdkUseCreatorBalance>, "error"> & {
+    error: Error | null;
+  };
 }
 
 function transactionHistoryResult(
   overrides: Partial<ReturnType<typeof sdkUseTransactionHistory>> & {
     error?: string | Error | null;
   } = {},
-): ReturnType<typeof sdkUseTransactionHistory> {
+): Omit<ReturnType<typeof sdkUseTransactionHistory>, "error"> & {
+  error: Error | null;
+} {
   const { error: errorOverride, ...rest } = overrides as any;
   const error =
     errorOverride !== undefined
@@ -106,7 +112,9 @@ function transactionHistoryResult(
     setPageSize: rest.setPageSize ?? vi.fn(),
     refetch: rest.refetch ?? vi.fn(),
     reset: rest.reset ?? vi.fn(),
-  } as unknown as ReturnType<typeof sdkUseTransactionHistory>;
+  } as Omit<ReturnType<typeof sdkUseTransactionHistory>, "error"> & {
+    error: Error | null;
+  };
 }
 
 function walletResult(
