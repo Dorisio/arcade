@@ -259,7 +259,7 @@ export function useWallet() {
     selectedWallet,
     preferredWallet,
     loading,
-    error: error ? mapWalletError(error) : undefined,
+    error,
     fetchWallets: listWallets,
     generateNonce,
     getChallenge,
