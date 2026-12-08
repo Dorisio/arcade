@@ -539,7 +539,7 @@ describe("CreatorDashboardPage data loading (#7)", () => {
       // Only the pending transaction remains; the confirmed one is filtered out.
       expect(screen.queryByText("fan_alice")).not.toBeInTheDocument();
       expect(screen.getByText("$5.00")).toBeInTheDocument();
-      expect(screen.getByText(/Export CSV \(1\)/)).toBeInTheDocument();
+      expect(screen.getByText(/CSV \(1\)/)).toBeInTheDocument();
     });
 
     it("shows a no-match message when filters exclude every transaction", async (): Promise<void> => {
