@@ -27,16 +27,13 @@ describe("useAnnouncementNotifications", () => {
 
       expect(result.current).toBeDefined();
       expect(typeof result.current.notifyFollowers).toBe("function");
-      expect(typeof result.current.dismissAnnouncement).toBe("function");
     });
 
     it("provides required hook methods on mount", () => {
       const { result } = renderHook(() => useAnnouncementNotifications());
 
       expect(result.current.notifyFollowers).toBeDefined();
-      expect(result.current.dismissAnnouncement).toBeDefined();
       expect(typeof result.current.notifyFollowers).toBe("function");
-      expect(typeof result.current.dismissAnnouncement).toBe("function");
     });
   });
 

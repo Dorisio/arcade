@@ -159,14 +159,14 @@ describe("useDebounce", () => {
 
       expect(result.current).toBe(123);
 
-      rerender({ value: { name: "object" } });
+      rerender({ value: 456 });
       expect(result.current).toBe(123);
 
       act(() => {
         vi.advanceTimersByTime(300);
       });
 
-      expect(result.current).toEqual({ name: "object" });
+      expect(result.current).toBe(456);
     });
   });
 

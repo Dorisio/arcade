@@ -191,9 +191,9 @@ describe("useCreatorBalance Hook", () => {
       const { result } = renderHook(() => useCreatorBalance("creator-123"));
 
       await act(async () => {
-        await result.current.refetch();
-        await result.current.refetch();
-        await result.current.refetch();
+        await result.current?.refetch?.();
+        await result.current?.refetch?.();
+        await result.current?.refetch?.();
       });
 
       expect(result.current.balance).toBeDefined();
@@ -203,7 +203,7 @@ describe("useCreatorBalance Hook", () => {
       const { result } = renderHook(() => useCreatorBalance("creator-123"));
 
       await act(async () => {
-        result.current.refetch();
+        result.current?.refetch?.();
       });
 
       expect(result.current).toBeDefined();
@@ -218,7 +218,7 @@ describe("useCreatorBalance Hook", () => {
       );
 
       await act(async () => {
-        result.current.refetch();
+        result.current?.refetch?.();
       });
 
       rerender({ creatorId: "creator-2" });

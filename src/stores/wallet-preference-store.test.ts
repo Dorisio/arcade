@@ -95,7 +95,7 @@ describe("useWalletPreferenceStore", () => {
 
       // Switch back to default
       useWalletPreferenceStore.setState({
-        lastUsedWalletByCreator: { "creator-a": null },
+        lastUsedWalletByCreator: { "creator-a": "" },
       });
 
       expect(getPreferredWalletId("creator-a")).toBe("wallet-default");

@@ -354,19 +354,19 @@ describe("applyTransactionFilters", () => {
         {
           id: "1",
           amount: 50,
-          status: "confirmed",
+          status: "confirmed" as const,
           createdAt: "2026-01-01T00:00:00Z",
         },
         {
           id: "2",
           amount: 50,
-          status: "confirmed",
+          status: "confirmed" as const,
           createdAt: "2026-01-02T00:00:00Z",
         },
         {
           id: "3",
           amount: 50,
-          status: "pending",
+          status: "pending" as const,
           createdAt: "2026-01-03T00:00:00Z",
         },
       ];

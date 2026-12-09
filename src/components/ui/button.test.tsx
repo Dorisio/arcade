@@ -21,13 +21,14 @@ describe("Button", () => {
       expect(button).toBeVisible();
     });
 
-    it("renders all variant types: primary, secondary, destructive, ghost, link", () => {
+    it("renders all variant types: default, secondary, destructive, ghost, link, outline", () => {
       const variants = [
-        "primary",
+        "default",
         "secondary",
         "destructive",
         "ghost",
         "link",
+        "outline",
       ] as const;
 
       variants.forEach((variant) => {
@@ -39,22 +40,12 @@ describe("Button", () => {
         expect(button).toBeInTheDocument();
         expect(button).toBeVisible();
 
-        switch (variant) {
-          case "primary":
-          case "secondary":
-          case "destructive":
-          case "ghost":
-          case "link":
-            // All variants should render successfully
-            break;
-        }
-
         unmount();
       });
     });
 
-    it("renders all size variants: sm, md, lg, xl", () => {
-      const sizes = ["sm", "md", "lg", "xl"] as const;
+    it("renders all size variants: sm, lg, default, icon", () => {
+      const sizes = ["sm", "lg", "default", "icon"] as const;
 
       sizes.forEach((size) => {
         const { unmount } = render(<Button size={size}>{size}</Button>);

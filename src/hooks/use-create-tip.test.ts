@@ -388,7 +388,7 @@ describe("useCreateTip Hook", () => {
     });
 
     it("does not process callback results after unmount", async () => {
-      let resolveCreate: ((value: Transaction) => void) | null = null;
+      let resolveCreate: ((value: Transaction) => void) | undefined;
 
       mockSdkCreateTip.mockImplementation(
         () =>
@@ -406,7 +406,9 @@ describe("useCreateTip Hook", () => {
 
       unmount();
 
-      resolveCreate?.(makeTransaction());
+      if (resolveCreate !== undefined) {
+        resolveCreate(makeTransaction());
+      }
 
       // Should not throw or cause issues
       expect(createPromise).toBeDefined();

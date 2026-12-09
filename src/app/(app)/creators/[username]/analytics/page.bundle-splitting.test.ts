@@ -145,7 +145,7 @@ describe("analytics bundle splitting", () => {
       const source = readFileSync(pagePath, "utf8");
 
       // Loading state should be announced
-      expect(source).toContain("aria-" || "role");
+      expect(source).toContain("aria-");
     });
 
     it("ensures chart components are properly labeled", () => {
