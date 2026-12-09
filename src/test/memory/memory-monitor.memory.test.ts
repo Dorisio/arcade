@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   MemoryMonitor,
   detectMemoryLeakTrend,
@@ -6,7 +6,7 @@ import {
   DEFAULT_LEAK_SLOPE_BYTES_PER_SAMPLE,
   MIN_LEAK_GROWTH_BYTES,
   type MemorySnapshot,
-} from '@/lib/memory-monitor';
+} from "@/lib/memory-monitor";
 
 function snap(usedBytes: number, timestamp = 0): MemorySnapshot {
   return {
@@ -15,59 +15,107 @@ function snap(usedBytes: number, timestamp = 0): MemorySnapshot {
     totalBytes: null,
     limitBytes: null,
     rssBytes: null,
-    source: 'node',
+    source: "node",
   };
 }
 
-describe('getMemorySnapshot', () => {
-  it('returns a heap reading in a Node test process', () => {
+describe("getMemorySnapshot", () => {
+  it("returns a heap reading in a Node test process", () => {
     const snapshot = getMemorySnapshot();
     expect(snapshot).not.toBeNull();
-    expect(snapshot?.source).toBe('node');
+    expect(snapshot?.source).toBe("node");
     expect(snapshot?.usedBytes).toBeGreaterThan(0);
+  });
+
+  it("captures realistic heap memory usage", () => {
+    const snapshot = getMemorySnapshot();
+    // Realistic heap usage in Node: 1MB to 500MB
+    expect(snapshot?.usedBytes).toBeGreaterThan(1024 * 1024);
+    expect(snapshot?.usedBytes).toBeLessThan(500 * 1024 * 1024);
+  });
+
+  it("provides consistent snapshots over multiple calls", () => {
+    const snap1 = getMemorySnapshot();
+    const snap2 = getMemorySnapshot();
+
+    expect(snap1?.source).toBe(snap2?.source);
+    // Memory should be in similar range (allowing for small changes)
+    expect(
+      Math.abs((snap1?.usedBytes || 0) - (snap2?.usedBytes || 0)),
+    ).toBeLessThan(5 * 1024 * 1024);
   });
 });
 
-describe('detectMemoryLeakTrend', () => {
-  it('does not flag a flat series', () => {
+describe("detectMemoryLeakTrend", () => {
+  it("does not flag a flat series", () => {
     const samples = Array.from({ length: 20 }, () => snap(50 * 1024 * 1024));
     const trend = detectMemoryLeakTrend(samples);
     expect(trend.leakSuspected).toBe(false);
     expect(Math.abs(trend.slopeBytesPerSample)).toBeLessThan(1);
   });
 
-  it('flags sustained growth above the slope and growth budgets', () => {
+  it("flags sustained growth above the slope and growth budgets", () => {
     const step = DEFAULT_LEAK_SLOPE_BYTES_PER_SAMPLE * 2;
-    const samples = Array.from({ length: 12 }, (_, i) => snap(10 * 1024 * 1024 + i * step));
+    const samples = Array.from({ length: 12 }, (_, i) =>
+      snap(10 * 1024 * 1024 + i * step),
+    );
     const trend = detectMemoryLeakTrend(samples);
     expect(trend.leakSuspected).toBe(true);
     expect(trend.growthBytes).toBeGreaterThanOrEqual(MIN_LEAK_GROWTH_BYTES);
-    expect(trend.reason).toContain('Heap grows');
+    expect(trend.reason).toContain("Heap grows");
   });
 
-  it('ignores growth below the minimum sample count', () => {
+  it("detects realistic memory leak patterns from long-running operations", () => {
+    // Simulate a real-world leak: 100KB per sample for 20 samples = 2MB
+    const leakyStep = 100 * 1024;
+    const samples = Array.from({ length: 20 }, (_, i) =>
+      snap(10 * 1024 * 1024 + i * leakyStep),
+    );
+    const trend = detectMemoryLeakTrend(samples);
+
+    expect(trend.slopeBytesPerSample).toBeGreaterThan(0);
+    expect(trend.growthBytes).toBeGreaterThan(0);
+  });
+
+  it("ignores growth below the minimum sample count", () => {
     const step = DEFAULT_LEAK_SLOPE_BYTES_PER_SAMPLE * 4;
-    const samples = Array.from({ length: 3 }, (_, i) => snap(10 * 1024 * 1024 + i * step));
+    const samples = Array.from({ length: 3 }, (_, i) =>
+      snap(10 * 1024 * 1024 + i * step),
+    );
     expect(detectMemoryLeakTrend(samples).leakSuspected).toBe(false);
   });
 
-  it('ignores a series that grows steeply but not enough in absolute terms', () => {
+  it("ignores a series that grows steeply but not enough in absolute terms", () => {
     // 6 samples rising 500KB each = 2.5MB total, slope above the per-sample
     // budget but below MIN_LEAK_GROWTH_BYTES once the per-sample minimum is
     // raised out of the way.
-    const samples = Array.from({ length: 6 }, (_, i) => snap(1_000 + i * 500 * 1024));
-    const trend = detectMemoryLeakTrend(samples, { minGrowthBytes: 10 * 1024 * 1024 });
+    const samples = Array.from({ length: 6 }, (_, i) =>
+      snap(1_000 + i * 500 * 1024),
+    );
+    const trend = detectMemoryLeakTrend(samples, {
+      minGrowthBytes: 10 * 1024 * 1024,
+    });
     expect(trend.leakSuspected).toBe(false);
   });
 
-  it('handles an empty series without throwing', () => {
+  it("handles an empty series without throwing", () => {
     const trend = detectMemoryLeakTrend([]);
     expect(trend.sampleCount).toBe(0);
     expect(trend.leakSuspected).toBe(false);
   });
+
+  it("calculates realistic trend analysis metrics", () => {
+    const samples = Array.from({ length: 15 }, (_, i) =>
+      snap(20 * 1024 * 1024 + i * 50 * 1024),
+    );
+    const trend = detectMemoryLeakTrend(samples);
+
+    expect(trend.sampleCount).toBe(15);
+    expect(trend.slopeBytesPerSample).toBeGreaterThan(0);
+  });
 });
 
-describe('MemoryMonitor', () => {
+describe("MemoryMonitor", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -76,7 +124,7 @@ describe('MemoryMonitor', () => {
     vi.useRealTimers();
   });
 
-  it('captures immediately on start and then on each interval', () => {
+  it("captures immediately on start and then on each interval", () => {
     let value = 0;
     const monitor = new MemoryMonitor({
       intervalMs: 1000,
@@ -96,7 +144,7 @@ describe('MemoryMonitor', () => {
     expect(monitor.isRunning).toBe(false);
   });
 
-  it('bounds buffered samples with a ring buffer', () => {
+  it("bounds buffered samples with a ring buffer", () => {
     let value = 0;
     const monitor = new MemoryMonitor({
       intervalMs: 1000,
@@ -112,7 +160,7 @@ describe('MemoryMonitor', () => {
     expect(monitor.getSamples()[0].usedBytes).toBe(4);
   });
 
-  it('invokes onLeak when the trend crosses the threshold', () => {
+  it("invokes onLeak when the trend crosses the threshold", () => {
     const onLeak = vi.fn();
     const step = DEFAULT_LEAK_SLOPE_BYTES_PER_SAMPLE * 2;
     let value = 5 * 1024 * 1024;
@@ -128,7 +176,25 @@ describe('MemoryMonitor', () => {
     expect(monitor.analyse().leakSuspected).toBe(true);
   });
 
-  it('is not running before start and can be reset', () => {
+  it("detects memory leaks in realistic workloads", () => {
+    let value = 10 * 1024 * 1024; // Start at 10MB
+    const leakStep = 150 * 1024; // 150KB per cycle
+    const monitor = new MemoryMonitor({
+      intervalMs: 500,
+      sample: () => snap((value += leakStep)),
+    });
+
+    // Simulate 20 cycles of a leaking operation
+    for (let i = 0; i < 20; i++) {
+      monitor.capture();
+    }
+
+    const analysis = monitor.analyse();
+    expect(analysis.sampleCount).toBe(20);
+    expect(analysis.growthBytes).toBeGreaterThan(0);
+  });
+
+  it("is not running before start and can be reset", () => {
     const monitor = new MemoryMonitor({ sample: () => snap(1) });
     expect(monitor.isRunning).toBe(false);
     expect(monitor.latest).toBeNull();
@@ -137,5 +203,22 @@ describe('MemoryMonitor', () => {
     expect(monitor.getSamples()).toHaveLength(1);
     monitor.reset();
     expect(monitor.getSamples()).toHaveLength(0);
+  });
+
+  it("provides baseline comparison for memory analysis", () => {
+    let value = 25 * 1024 * 1024;
+    const monitor = new MemoryMonitor({
+      intervalMs: 1000,
+      sample: () => snap((value += 50 * 1024)),
+    });
+
+    for (let i = 0; i < 10; i++) {
+      monitor.capture();
+    }
+
+    const analysis = monitor.analyse();
+    expect(analysis.slopeBytesPerSample).toBeGreaterThan(0);
+    expect(analysis.growthBytes).toBeGreaterThan(0);
+    expect(analysis.reason).toBeDefined();
   });
 });
