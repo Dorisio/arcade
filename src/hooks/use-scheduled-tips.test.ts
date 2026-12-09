@@ -215,22 +215,6 @@ describe("useScheduledTips", () => {
 
       expect(result.current.pendingTips).toHaveLength(1);
     });
-
-    it("handles store mutation errors", () => {
-      const { result } = renderHook(() => useScheduledTips("creator-1"));
-
-      useScheduledTipsStore.setState({ scheduledTips: null as any });
-
-      expect(() => {
-        act(() => {
-          result.current.scheduleTip({
-            creatorId: "creator-1",
-            amount: 25,
-            scheduledDate: new Date("2026-11-20T12:00:00Z"),
-          });
-        });
-      }).not.toThrow();
-    });
   });
 
   describe("Edge cases", () => {

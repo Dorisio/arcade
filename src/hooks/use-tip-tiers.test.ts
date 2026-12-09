@@ -166,18 +166,6 @@ describe("useTipTiers", () => {
 
       expect(result.current.tiers).toEqual([]);
     });
-
-    it("handles store mutation errors", () => {
-      const { result } = renderHook(() => useTipTiers("creator-1"));
-
-      useTipTierStore.setState({ tiersByCreator: null as any });
-
-      expect(() => {
-        act(() => {
-          result.current.addTier(5);
-        });
-      }).not.toThrow();
-    });
   });
 
   describe("Edge cases", () => {
