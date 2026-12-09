@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 /**
  * Example component test
- * 
+ *
  * This demonstrates how to test React components in Arcade.
  * Add more tests as new components are added.
  */
@@ -29,7 +29,8 @@ function Button({
 describe("Button", () => {
   it("renders with text", () => {
     render(<Button>Click me</Button>);
-    expect(screen.getByRole("button", { name: /click me/i })).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: /click me/i });
+    expect(button).toBeDefined();
   });
 
   it("calls onClick handler when clicked", async () => {
@@ -44,7 +45,8 @@ describe("Button", () => {
 
   it("is disabled when disabled prop is true", () => {
     render(<Button disabled>Click me</Button>);
-    expect(screen.getByRole("button")).toBeDisabled();
+    const button = screen.getByRole("button") as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
   });
 
   it("does not call onClick when disabled", async () => {
@@ -54,7 +56,7 @@ describe("Button", () => {
     render(
       <Button onClick={handleClick} disabled>
         Click me
-      </Button>
+      </Button>,
     );
     await user.click(screen.getByRole("button"));
 

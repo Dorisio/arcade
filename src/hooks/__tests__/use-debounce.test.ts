@@ -9,10 +9,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // Simple debounce function for testing
 function debounce<T>(value: T, delay: number): T {
-  let timeoutId: NodeJS.Timeout;
   let debouncedValue = value;
 
-  const handler = setTimeout(() => {
+  setTimeout(() => {
     debouncedValue = value;
   }, delay);
 
