@@ -149,6 +149,8 @@ export const useAuthStore = create<AuthStore>()(
       // `hasHydrated` so top-level providers can gate rendering until the
       // real auth state is known, avoiding a flash of "logged out" state.
       onRehydrateStorage: () => (state) => {
+        if (!state) return;
+
         // `setHasHydrated(true)` must run even if the SDK sync below fails -
         // it gates the entire app's render (see providers.tsx), so an SDK
         // client error must never leave the app stuck on the loading spinner.
@@ -156,7 +158,7 @@ export const useAuthStore = create<AuthStore>()(
         // Only sync SDK token in browser environments, not on server
         if (typeof window !== "undefined") {
           try {
-            updateSDKToken(state?.token ?? null);
+            updateSDKToken(state.token ?? null);
           } catch (error) {
             console.error(
               "Failed to sync SDK client token during auth rehydration:",
@@ -164,7 +166,7 @@ export const useAuthStore = create<AuthStore>()(
             );
           }
         }
-        state?.setHasHydrated(true);
+        state.setHasHydrated(true);
       },
     },
   ),
