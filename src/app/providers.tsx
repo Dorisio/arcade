@@ -2,8 +2,8 @@
 
 import { ReactNode, useCallback, useEffect, useMemo, type ComponentType } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DorisioClient, type ClientConfig } from 'dorisio-sdk';
-import { DorisioProvider } from 'dorisio-sdk/react';
+import { DorisioClient, type ClientConfig } from 'dorisio-runtime';
+import { DorisioProvider } from 'dorisio-runtime/react';
 import { ThemeProvider } from '@/components/theme-provider';
 import { NotificationProvider } from '@/components/notification-provider';
 import { getQueryClient } from '@/lib/query-client';

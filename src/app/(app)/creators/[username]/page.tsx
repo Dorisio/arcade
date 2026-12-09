@@ -3,38 +3,38 @@
  * Public profile page for a creator at /creators/[username]
  */
 
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
-import Link from 'next/link';
-import { Creator } from '@/types';
-import { useCreatorBalance } from '@/hooks/use-creator-balance';
-import { useTransactionHistory } from '@/hooks/use-transaction-history';
-import { useDorisio } from 'dorisio-sdk/react';
-import { formatCurrency, formatDate } from '@/utils/formatters';
-import DorisioButton from '@/components/sections/dorisio-button';
-import { Skeleton } from '@/components/shared/skeleton';
+import { useState, useEffect } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import { Creator } from "@/types";
+import { useCreatorBalance } from "@/hooks/use-creator-balance";
+import { useTransactionHistory } from "@/hooks/use-transaction-history";
+import { useDorisio } from "dorisio-runtime/react";
+import { formatCurrency, formatDate } from "@/utils/formatters";
+import DorisioButton from "@/components/sections/dorisio-button";
+import { Skeleton } from "@/components/shared/skeleton";
 import {
   EarningsCardSkeleton,
   ProfileHeaderSkeleton,
   TransactionTableSkeleton,
-} from '@/components/shared/creator-skeletons';
-import { CreatorVerificationBadge } from '@/components/shared/creator-verification-badge';
-import { CreatorBio } from '@/components/sections/creator-bio';
-import { SubscriptionTiers } from '@/components/sections/subscription-tiers';
-import { SubscriberOnlyContent } from '@/components/sections/subscriber-only-content';
-import { ExclusiveContentFeed } from '@/components/sections/exclusive-content-feed';
-import { AnnouncementFeed } from '@/components/sections/announcement-feed';
-import { SupporterCommissionRequest } from '@/components/sections/supporter-commission-request';
-import { SupporterLeaderboard } from '@/components/sections/supporter-leaderboard';
-import { SupporterLoyaltyCard } from '@/components/sections/supporter-loyalty-card';
-import { CreatorLiveStreamSection } from '@/components/sections/creator-live-stream';
-import { CommissionRequests } from '@/components/sections/commission-requests';
-import { useCreatorSupporters } from '@/hooks/use-creator-supporters';
-import { useCreatorBadgeThresholds } from '@/hooks/use-badge-thresholds';
-import { useAuthStore } from '@/stores/auth-store';
-import { getPublicCollaborations } from '@/lib/collaborations';
+} from "@/components/shared/creator-skeletons";
+import { CreatorVerificationBadge } from "@/components/shared/creator-verification-badge";
+import { CreatorBio } from "@/components/sections/creator-bio";
+import { SubscriptionTiers } from "@/components/sections/subscription-tiers";
+import { SubscriberOnlyContent } from "@/components/sections/subscriber-only-content";
+import { ExclusiveContentFeed } from "@/components/sections/exclusive-content-feed";
+import { AnnouncementFeed } from "@/components/sections/announcement-feed";
+import { SupporterCommissionRequest } from "@/components/sections/supporter-commission-request";
+import { SupporterLeaderboard } from "@/components/sections/supporter-leaderboard";
+import { SupporterLoyaltyCard } from "@/components/sections/supporter-loyalty-card";
+import { CreatorLiveStreamSection } from "@/components/sections/creator-live-stream";
+import { CommissionRequests } from "@/components/sections/commission-requests";
+import { useCreatorSupporters } from "@/hooks/use-creator-supporters";
+import { useCreatorBadgeThresholds } from "@/hooks/use-badge-thresholds";
+import { useAuthStore } from "@/stores/auth-store";
+import { getPublicCollaborations } from "@/lib/collaborations";
 
 interface CreatorPageState {
   creator: Creator | null;
@@ -64,10 +64,12 @@ export default function CreatorProfilePage(): JSX.Element {
   // per-supporter total, so this covers the most recent page of tips.
   const supporterSpend = user
     ? history.transactions
-        .filter((tx) => tx.senderId === user.id && tx.status === 'confirmed')
+        .filter((tx) => tx.senderId === user.id && tx.status === "confirmed")
         .reduce((sum, tx) => sum + tx.amount, 0)
     : 0;
-  const collaborations = state.creator ? getPublicCollaborations(state.creator.id) : [];
+  const collaborations = state.creator
+    ? getPublicCollaborations(state.creator.id)
+    : [];
 
   // Fetch creator profile
   useEffect(() => {
@@ -76,7 +78,8 @@ export default function CreatorProfilePage(): JSX.Element {
         const creator = await client.getCreatorProfile(username);
         setState({ creator: creator as Creator, loading: false, error: null });
       } catch (err) {
-        const errorMsg = err instanceof Error ? err.message : 'Failed to load creator profile';
+        const errorMsg =
+          err instanceof Error ? err.message : "Failed to load creator profile";
         setState({ creator: null, loading: false, error: errorMsg });
       }
     }
@@ -114,7 +117,7 @@ export default function CreatorProfilePage(): JSX.Element {
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-2">Creator Not Found</h1>
           <p className="text-muted-foreground mb-4">
-            {state.error || 'This creator does not exist.'}
+            {state.error || "This creator does not exist."}
           </p>
           <Link href="/creators" className="text-primary hover:underline">
             Browse all creators
@@ -141,7 +144,7 @@ export default function CreatorProfilePage(): JSX.Element {
               ) : (
                 <div className="w-32 h-32 rounded-full bg-primary/20 flex items-center justify-center border-4 border-primary">
                   <span className="text-3xl font-bold text-primary">
-                    {state.creator.displayName?.charAt(0) || '?'}
+                    {state.creator.displayName?.charAt(0) || "?"}
                   </span>
                 </div>
               )}
@@ -163,15 +166,22 @@ export default function CreatorProfilePage(): JSX.Element {
                 />
               </div>
 
-              <p className="text-muted-foreground mb-4">@{state.creator.username}</p>
+              <p className="text-muted-foreground mb-4">
+                @{state.creator.username}
+              </p>
 
               {state.creator.bio && (
-                <CreatorBio value={state.creator.bio} className="mb-6 max-w-2xl text-lg" />
+                <CreatorBio
+                  value={state.creator.bio}
+                  className="mb-6 max-w-2xl text-lg"
+                />
               )}
 
               <div className="flex gap-8 mb-6">
                 <div>
-                  <p className="text-sm text-muted-foreground">Total Earnings</p>
+                  <p className="text-sm text-muted-foreground">
+                    Total Earnings
+                  </p>
                   <p className="text-2xl font-bold">
                     {formatCurrency(state.creator.totalEarnings)}
                   </p>
@@ -185,18 +195,29 @@ export default function CreatorProfilePage(): JSX.Element {
               </div>
 
               {/* Tip Button */}
-              <DorisioButton creatorId={state.creator.id} tipTiers={state.creator.tipTiers} />
-              <SubscriptionTiers creatorId={state.creator.id} subscriberId={user?.id} />
+              <DorisioButton
+                creatorId={state.creator.id}
+                tipTiers={state.creator.tipTiers}
+              />
+              <SubscriptionTiers
+                creatorId={state.creator.id}
+                subscriberId={user?.id}
+              />
             </div>
           </div>
         </div>
       </div>
 
-      {state.creator.liveStream && <CreatorLiveStreamSection stream={state.creator.liveStream} />}
+      {state.creator.liveStream && (
+        <CreatorLiveStreamSection stream={state.creator.liveStream} />
+      )}
 
       {/* Content Section */}
       <div className="max-w-4xl mx-auto px-4 py-12">
-        <SubscriberOnlyContent creatorId={state.creator.id} subscriberId={user?.id}>
+        <SubscriberOnlyContent
+          creatorId={state.creator.id}
+          subscriberId={user?.id}
+        >
           <div className="rounded-lg border bg-card p-6">
             <h2 className="font-semibold">Welcome, member</h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -215,15 +236,21 @@ export default function CreatorProfilePage(): JSX.Element {
               viewerId={user.id}
               viewerUserId={user.id}
               viewerUsername={user.username || user.id}
-              viewerName={user.name || user.username || 'You'}
+              viewerName={user.name || user.username || "You"}
               role="supporter"
             />
           </section>
         )}
 
         {collaborations.length > 0 && (
-          <section className="mb-12" aria-labelledby="creator-collaborations-heading">
-            <h2 id="creator-collaborations-heading" className="mb-4 text-xl font-bold">
+          <section
+            className="mb-12"
+            aria-labelledby="creator-collaborations-heading"
+          >
+            <h2
+              id="creator-collaborations-heading"
+              className="mb-4 text-xl font-bold"
+            >
               Guest appearances
             </h2>
             <ul className="divide-y border-y">
@@ -235,7 +262,9 @@ export default function CreatorProfilePage(): JSX.Element {
                 const partnerName = isInviter
                   ? collaboration.inviteeName
                   : collaboration.inviterName;
-                const share = isInviter ? collaboration.inviterShare : collaboration.inviteeShare;
+                const share = isInviter
+                  ? collaboration.inviterShare
+                  : collaboration.inviteeShare;
 
                 return (
                   <li
@@ -246,12 +275,16 @@ export default function CreatorProfilePage(): JSX.Element {
                       href={`/creators/${partnerUsername}`}
                       className="font-medium hover:underline"
                     >
-                      {partnerName}{' '}
-                      <span className="text-sm text-muted-foreground">@{partnerUsername}</span>
+                      {partnerName}{" "}
+                      <span className="text-sm text-muted-foreground">
+                        @{partnerUsername}
+                      </span>
                     </Link>
                     <span className="text-sm text-muted-foreground">
-                      Agreed share: {share}% · Started{' '}
-                      {formatDate(collaboration.acceptedAt || collaboration.createdAt)}
+                      Agreed share: {share}% · Started{" "}
+                      {formatDate(
+                        collaboration.acceptedAt || collaboration.createdAt,
+                      )}
                     </span>
                   </li>
                 );
@@ -291,7 +324,10 @@ export default function CreatorProfilePage(): JSX.Element {
         {/* Top supporter leaderboard */}
         {topSupporters.length > 0 && (
           <div className="mt-12">
-            <SupporterLeaderboard entries={topSupporters} thresholds={thresholds} />
+            <SupporterLeaderboard
+              entries={topSupporters}
+              thresholds={thresholds}
+            />
           </div>
         )}
         {/* Earnings Overview */}
@@ -300,13 +336,17 @@ export default function CreatorProfilePage(): JSX.Element {
             <h2 className="text-xl font-bold mb-6">Earnings Overview</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="border rounded-lg p-6 bg-card">
-                <p className="text-sm text-muted-foreground mb-2">Total Earnings</p>
+                <p className="text-sm text-muted-foreground mb-2">
+                  Total Earnings
+                </p>
                 <p className="text-3xl font-bold">
                   {formatCurrency(balance.balance.totalEarnings)}
                 </p>
               </div>
               <div className="border rounded-lg p-6 bg-card">
-                <p className="text-sm text-muted-foreground mb-2">Available Balance</p>
+                <p className="text-sm text-muted-foreground mb-2">
+                  Available Balance
+                </p>
                 <p className="text-3xl font-bold">
                   {formatCurrency(balance.balance.availableBalance || 0)}
                 </p>
@@ -330,32 +370,46 @@ export default function CreatorProfilePage(): JSX.Element {
                 <thead className="bg-muted border-b">
                   <tr>
                     <th className="text-left px-6 py-3 font-semibold">From</th>
-                    <th className="text-left px-6 py-3 font-semibold">Amount</th>
-                    <th className="text-left px-6 py-3 font-semibold">Message</th>
+                    <th className="text-left px-6 py-3 font-semibold">
+                      Amount
+                    </th>
+                    <th className="text-left px-6 py-3 font-semibold">
+                      Message
+                    </th>
                     <th className="text-left px-6 py-3 font-semibold">Date</th>
-                    <th className="text-left px-6 py-3 font-semibold">Status</th>
+                    <th className="text-left px-6 py-3 font-semibold">
+                      Status
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {history.transactions.map((tx) => (
-                    <tr key={tx.id} className="border-b hover:bg-muted/50 transition">
+                    <tr
+                      key={tx.id}
+                      className="border-b hover:bg-muted/50 transition"
+                    >
                       <td className="px-6 py-4 text-sm">Anonymous</td>
-                      <td className="px-6 py-4 font-semibold">{formatCurrency(tx.amount)}</td>
-                      <td className="px-6 py-4 text-sm text-muted-foreground">
-                        {tx.message || '-'}
+                      <td className="px-6 py-4 font-semibold">
+                        {formatCurrency(tx.amount)}
                       </td>
-                      <td className="px-6 py-4 text-sm">{formatDate(tx.createdAt)}</td>
+                      <td className="px-6 py-4 text-sm text-muted-foreground">
+                        {tx.message || "-"}
+                      </td>
+                      <td className="px-6 py-4 text-sm">
+                        {formatDate(tx.createdAt)}
+                      </td>
                       <td className="px-6 py-4">
                         <span
                           className={`inline-block px-3 py-1 rounded text-sm font-medium ${
-                            tx.status === 'confirmed'
-                              ? 'bg-green-100 text-green-800'
-                              : tx.status === 'pending'
-                                ? 'bg-yellow-100 text-yellow-800'
-                                : 'bg-red-100 text-red-800'
+                            tx.status === "confirmed"
+                              ? "bg-green-100 text-green-800"
+                              : tx.status === "pending"
+                                ? "bg-yellow-100 text-yellow-800"
+                                : "bg-red-100 text-red-800"
                           }`}
                         >
-                          {tx.status.charAt(0).toUpperCase() + tx.status.slice(1)}
+                          {tx.status.charAt(0).toUpperCase() +
+                            tx.status.slice(1)}
                         </span>
                       </td>
                     </tr>
@@ -375,12 +429,15 @@ export default function CreatorProfilePage(): JSX.Element {
                   Previous
                 </button>
                 <span className="px-4 py-2">
-                  Page {history.page} of {Math.ceil(history.total / history.pageSize)}
+                  Page {history.page} of{" "}
+                  {Math.ceil(history.total / history.pageSize)}
                 </span>
                 <button
                   onClick={() => history.nextPage()}
                   disabled={
-                    history.page >= Math.ceil(history.total / history.pageSize) || history.loading
+                    history.page >=
+                      Math.ceil(history.total / history.pageSize) ||
+                    history.loading
                   }
                   className="px-4 py-2 border rounded disabled:opacity-50"
                 >
@@ -394,7 +451,9 @@ export default function CreatorProfilePage(): JSX.Element {
         {history.transactions.length === 0 && !history.loading && (
           <section className="text-center py-12">
             <p className="text-muted-foreground mb-4">No tips yet</p>
-            <p className="text-sm text-muted-foreground">Be the first to support this creator!</p>
+            <p className="text-sm text-muted-foreground">
+              Be the first to support this creator!
+            </p>
           </section>
         )}
       </div>

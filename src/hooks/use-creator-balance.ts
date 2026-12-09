@@ -3,7 +3,7 @@
  * Wrapper around SDK's useCreatorBalance hook
  */
 
-import { useCreatorBalance as sdkUseCreatorBalance } from 'dorisio-sdk/react';
+import { useCreatorBalance as sdkUseCreatorBalance } from 'dorisio-runtime/react';
 
 export interface CreatorBalance {
   totalEarnings: number;

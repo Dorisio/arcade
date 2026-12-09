@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useDorisio } from 'dorisio-sdk/react';
+import { useDorisio } from 'dorisio-runtime/react';
 import type { Creator } from '@/types';
 import {
   COMMISSION_REQUESTS_CHANGED_EVENT,

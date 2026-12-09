@@ -5,7 +5,7 @@
  *
  * This renders a minimal stand-in provider built from the real
  * `useAuthHydration` hook (with the auth store mocked) rather than
- * `Providers` itself, because `Providers` imports the `dorisio-sdk`
+ * `Providers` itself, because `Providers` import 'dorisio-runtime`
  * package directly and that package does not resolve to a real, buildable
  * module in this environment (see final report). The gating logic under
  * test here is the same logic `Providers` delegates to.

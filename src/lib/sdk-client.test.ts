@@ -6,19 +6,19 @@
  * module (`updateSDKToken` on rehydration), so both are mocked here.
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
-import { DorisioClient } from 'dorisio-sdk';
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { renderHook, act } from "@testing-library/react";
+import { DorisioClient } from "dorisio-runtime";
 import {
   initSDKClient,
   getSDKClient,
   updateSDKToken,
   resetSDKClient,
   useSDKClient,
-} from '@/lib/sdk-client';
-import { useAuthStore } from '@/stores/auth-store';
+} from "@/lib/sdk-client";
+import { useAuthStore } from "@/stores/auth-store";
 
-vi.mock('dorisio-sdk', () => {
+vi.mock("dorisio-runtime", () => {
   class MockDorisioClient {
     config: { baseUrl: string; timeout: number; token?: string };
 
@@ -38,7 +38,9 @@ vi.mock('dorisio-sdk', () => {
       this.config.token = undefined;
     }
 
-    getHttpClient(): { getInterceptors: () => { addRequestInterceptor: () => void } } {
+    getHttpClient(): {
+      getInterceptors: () => { addRequestInterceptor: () => void };
+    } {
       return { getInterceptors: () => ({ addRequestInterceptor: vi.fn() }) };
     }
   }
@@ -48,7 +50,7 @@ vi.mock('dorisio-sdk', () => {
 interface MockAuthUser {
   id: string;
   email: string;
-  role: 'fan' | 'creator' | 'admin';
+  role: "fan" | "creator" | "admin";
 }
 
 interface MockAuthStore {
@@ -65,8 +67,8 @@ interface MockAuthStore {
   login: (user: MockAuthUser, token: string) => void;
 }
 
-vi.mock('@/stores/auth-store', async () => {
-  const { create } = await import('zustand');
+vi.mock("@/stores/auth-store", async () => {
+  const { create } = await import("zustand");
   const useAuthStore = create<MockAuthStore>((set) => ({
     user: null,
     token: null,
@@ -98,7 +100,9 @@ vi.mock('@/stores/auth-store', async () => {
 const DorisioClientMock = vi.mocked(DorisioClient);
 
 function lastInstance(): DorisioClient {
-  return DorisioClientMock.mock.instances[DorisioClientMock.mock.instances.length - 1];
+  return DorisioClientMock.mock.instances[
+    DorisioClientMock.mock.instances.length - 1
+  ];
 }
 
 function resetAuthStore(): void {
@@ -111,7 +115,7 @@ function resetAuthStore(): void {
   });
 }
 
-describe('sdk-client', () => {
+describe("sdk-client", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     resetSDKClient();
@@ -126,48 +130,50 @@ describe('sdk-client', () => {
     resetSDKClient();
   });
 
-  describe('initSDKClient', () => {
-    it('creates a client with the default base URL and no token', () => {
+  describe("initSDKClient", () => {
+    it("creates a client with the default base URL and no token", () => {
       initSDKClient();
 
       expect(DorisioClientMock).toHaveBeenCalledTimes(1);
       expect(DorisioClientMock).toHaveBeenCalledWith({
-        baseUrl: 'http://localhost:3000',
+        baseUrl: "http://localhost:3000",
         token: undefined,
         timeout: 30000,
       });
       expect(lastInstance().getConfig().token).toBeUndefined();
     });
 
-    it('uses NEXT_PUBLIC_API_URL for the base URL on the client side', () => {
-      process.env.NEXT_PUBLIC_API_URL = 'https://api.dorisio.example';
+    it("uses NEXT_PUBLIC_API_URL for the base URL on the client side", () => {
+      process.env.NEXT_PUBLIC_API_URL = "https://api.dorisio.example";
 
       initSDKClient();
 
-      expect(lastInstance().getConfig().baseUrl).toBe('https://api.dorisio.example');
+      expect(lastInstance().getConfig().baseUrl).toBe(
+        "https://api.dorisio.example",
+      );
     });
 
-    it('creates a client with an explicit token', () => {
-      initSDKClient('bearer-token');
+    it("creates a client with an explicit token", () => {
+      initSDKClient("bearer-token");
 
       expect(DorisioClientMock).toHaveBeenCalledWith(
-        expect.objectContaining({ token: 'bearer-token' })
+        expect.objectContaining({ token: "bearer-token" }),
       );
-      expect(lastInstance().getConfig().token).toBe('bearer-token');
+      expect(lastInstance().getConfig().token).toBe("bearer-token");
     });
 
-    it('falls back to the auth store token when none is passed', () => {
-      useAuthStore.setState({ token: 'store-token' });
+    it("falls back to the auth store token when none is passed", () => {
+      useAuthStore.setState({ token: "store-token" });
 
       initSDKClient();
 
       expect(DorisioClientMock).toHaveBeenCalledWith(
-        expect.objectContaining({ token: 'store-token' })
+        expect.objectContaining({ token: "store-token" }),
       );
-      expect(lastInstance().getConfig().token).toBe('store-token');
+      expect(lastInstance().getConfig().token).toBe("store-token");
     });
 
-    it('returns the existing instance instead of creating a new one', () => {
+    it("returns the existing instance instead of creating a new one", () => {
       const first = initSDKClient();
       const second = initSDKClient();
 
@@ -175,21 +181,21 @@ describe('sdk-client', () => {
       expect(second).toBe(first);
     });
 
-    it('updates the token on an existing client when a new token is passed', () => {
-      initSDKClient('token-a');
+    it("updates the token on an existing client when a new token is passed", () => {
+      initSDKClient("token-a");
       const instance = lastInstance();
-      const setTokenSpy = vi.spyOn(instance, 'setToken');
+      const setTokenSpy = vi.spyOn(instance, "setToken");
 
-      initSDKClient('token-b');
+      initSDKClient("token-b");
 
-      expect(setTokenSpy).toHaveBeenCalledWith('token-b');
-      expect(instance.getConfig().token).toBe('token-b');
+      expect(setTokenSpy).toHaveBeenCalledWith("token-b");
+      expect(instance.getConfig().token).toBe("token-b");
     });
 
-    it('clears the token on an existing client when no token is passed', () => {
-      initSDKClient('token-a');
+    it("clears the token on an existing client when no token is passed", () => {
+      initSDKClient("token-a");
       const instance = lastInstance();
-      const clearTokenSpy = vi.spyOn(instance, 'clearToken');
+      const clearTokenSpy = vi.spyOn(instance, "clearToken");
 
       initSDKClient();
 
@@ -197,53 +203,55 @@ describe('sdk-client', () => {
       expect(instance.getConfig().token).toBeUndefined();
     });
 
-    it('does not touch the token when the existing value is unchanged', () => {
-      initSDKClient('token-a');
+    it("does not touch the token when the existing value is unchanged", () => {
+      initSDKClient("token-a");
       const instance = lastInstance();
-      const setTokenSpy = vi.spyOn(instance, 'setToken');
-      const clearTokenSpy = vi.spyOn(instance, 'clearToken');
+      const setTokenSpy = vi.spyOn(instance, "setToken");
+      const clearTokenSpy = vi.spyOn(instance, "clearToken");
 
-      initSDKClient('token-a');
+      initSDKClient("token-a");
 
       expect(setTokenSpy).not.toHaveBeenCalled();
       expect(clearTokenSpy).not.toHaveBeenCalled();
     });
 
-    it('uses API_URL for the base URL on the server side', () => {
-      vi.stubGlobal('window', undefined);
-      process.env.API_URL = 'http://backend.internal:8080';
+    it("uses API_URL for the base URL on the server side", () => {
+      vi.stubGlobal("window", undefined);
+      process.env.API_URL = "http://backend.internal:8080";
 
       initSDKClient();
 
-      expect(lastInstance().getConfig().baseUrl).toBe('http://backend.internal:8080');
+      expect(lastInstance().getConfig().baseUrl).toBe(
+        "http://backend.internal:8080",
+      );
     });
 
-    it('falls back to localhost on the server side when API_URL is unset', () => {
-      vi.stubGlobal('window', undefined);
+    it("falls back to localhost on the server side when API_URL is unset", () => {
+      vi.stubGlobal("window", undefined);
 
       initSDKClient();
 
-      expect(lastInstance().getConfig().baseUrl).toBe('http://localhost:3000');
+      expect(lastInstance().getConfig().baseUrl).toBe("http://localhost:3000");
     });
 
-    it('propagates errors thrown while constructing the client', () => {
+    it("propagates errors thrown while constructing the client", () => {
       DorisioClientMock.mockImplementationOnce(() => {
-        throw new Error('sdk construct failed');
+        throw new Error("sdk construct failed");
       });
 
-      expect(() => initSDKClient()).toThrow('sdk construct failed');
+      expect(() => initSDKClient()).toThrow("sdk construct failed");
     });
   });
 
-  describe('getSDKClient', () => {
-    it('lazily creates an instance when none exists', () => {
+  describe("getSDKClient", () => {
+    it("lazily creates an instance when none exists", () => {
       const client = getSDKClient();
 
       expect(DorisioClientMock).toHaveBeenCalledTimes(1);
-      expect(client.getConfig().baseUrl).toBe('http://localhost:3000');
+      expect(client.getConfig().baseUrl).toBe("http://localhost:3000");
     });
 
-    it('returns the same instance across repeated calls (singleton)', () => {
+    it("returns the same instance across repeated calls (singleton)", () => {
       initSDKClient();
       const first = getSDKClient();
       const second = getSDKClient();
@@ -252,31 +260,31 @@ describe('sdk-client', () => {
       expect(DorisioClientMock).toHaveBeenCalledTimes(1);
     });
 
-    it('propagates errors when lazy initialization fails', () => {
+    it("propagates errors when lazy initialization fails", () => {
       DorisioClientMock.mockImplementationOnce(() => {
-        throw new Error('lazy init failed');
+        throw new Error("lazy init failed");
       });
 
-      expect(() => getSDKClient()).toThrow('lazy init failed');
+      expect(() => getSDKClient()).toThrow("lazy init failed");
     });
   });
 
-  describe('updateSDKToken', () => {
-    it('sets the token on the client when a token is provided', () => {
+  describe("updateSDKToken", () => {
+    it("sets the token on the client when a token is provided", () => {
       initSDKClient();
       const instance = lastInstance();
-      const setTokenSpy = vi.spyOn(instance, 'setToken');
+      const setTokenSpy = vi.spyOn(instance, "setToken");
 
-      updateSDKToken('fresh-token');
+      updateSDKToken("fresh-token");
 
-      expect(setTokenSpy).toHaveBeenCalledWith('fresh-token');
-      expect(instance.getConfig().token).toBe('fresh-token');
+      expect(setTokenSpy).toHaveBeenCalledWith("fresh-token");
+      expect(instance.getConfig().token).toBe("fresh-token");
     });
 
-    it('clears the token on the client when null is provided', () => {
-      initSDKClient('token-a');
+    it("clears the token on the client when null is provided", () => {
+      initSDKClient("token-a");
       const instance = lastInstance();
-      const clearTokenSpy = vi.spyOn(instance, 'clearToken');
+      const clearTokenSpy = vi.spyOn(instance, "clearToken");
 
       updateSDKToken(null);
 
@@ -285,8 +293,8 @@ describe('sdk-client', () => {
     });
   });
 
-  describe('resetSDKClient', () => {
-    it('forces the next client access to create a fresh instance', () => {
+  describe("resetSDKClient", () => {
+    it("forces the next client access to create a fresh instance", () => {
       const original = initSDKClient();
 
       resetSDKClient();
@@ -298,53 +306,53 @@ describe('sdk-client', () => {
     });
   });
 
-  describe('useSDKClient', () => {
-    it('creates a client on first render using the default base URL', () => {
+  describe("useSDKClient", () => {
+    it("creates a client on first render using the default base URL", () => {
       const { result } = renderHook(() => useSDKClient());
 
       expect(DorisioClientMock).toHaveBeenCalledTimes(1);
-      expect(result.current.getConfig().baseUrl).toBe('http://localhost:3000');
+      expect(result.current.getConfig().baseUrl).toBe("http://localhost:3000");
       expect(result.current.getConfig().token).toBeUndefined();
     });
 
-    it('initializes with the token already present in the auth store', () => {
-      useAuthStore.setState({ token: 'hydrated-token' });
+    it("initializes with the token already present in the auth store", () => {
+      useAuthStore.setState({ token: "hydrated-token" });
 
       const { result } = renderHook(() => useSDKClient());
 
-      expect(result.current.getConfig().token).toBe('hydrated-token');
+      expect(result.current.getConfig().token).toBe("hydrated-token");
     });
 
-    it('syncs a newly set store token to the existing client', () => {
+    it("syncs a newly set store token to the existing client", () => {
       const { result, rerender } = renderHook(() => useSDKClient());
       const instance = lastInstance();
-      const setTokenSpy = vi.spyOn(instance, 'setToken');
+      const setTokenSpy = vi.spyOn(instance, "setToken");
 
       act(() => {
-        useAuthStore.setState({ token: 'store-token' });
+        useAuthStore.setState({ token: "store-token" });
       });
       rerender();
 
-      expect(setTokenSpy).toHaveBeenCalledWith('store-token');
-      expect(result.current.getConfig().token).toBe('store-token');
+      expect(setTokenSpy).toHaveBeenCalledWith("store-token");
+      expect(result.current.getConfig().token).toBe("store-token");
     });
 
-    it('does not reset the shared client when the store token is unchanged', () => {
-      useAuthStore.setState({ token: 'same-token' });
+    it("does not reset the shared client when the store token is unchanged", () => {
+      useAuthStore.setState({ token: "same-token" });
       const { rerender } = renderHook(() => useSDKClient());
       const instance = lastInstance();
-      const setTokenSpy = vi.spyOn(instance, 'setToken');
+      const setTokenSpy = vi.spyOn(instance, "setToken");
 
       act(() => {
-        useAuthStore.setState({ token: 'same-token' });
+        useAuthStore.setState({ token: "same-token" });
       });
       rerender();
 
       expect(setTokenSpy).not.toHaveBeenCalled();
-      expect(instance.getConfig().token).toBe('same-token');
+      expect(instance.getConfig().token).toBe("same-token");
     });
 
-    it('returns the same shared instance across re-renders', () => {
+    it("returns the same shared instance across re-renders", () => {
       const { result, rerender } = renderHook(() => useSDKClient());
       const first = result.current;
 
@@ -354,4 +362,4 @@ describe('sdk-client', () => {
       expect(DorisioClientMock).toHaveBeenCalledTimes(1);
     });
   });
-})
+});

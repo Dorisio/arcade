@@ -3,7 +3,7 @@
  * Wrapper around SDK's useTransactionHistory hook
  */
 
-import { useTransactionHistory as sdkUseTransactionHistory } from 'dorisio-sdk/react';
+import { useTransactionHistory as sdkUseTransactionHistory } from 'dorisio-runtime/react';
 
 export interface Transaction {
   id: string;

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import type { Notification, NotificationType } from '@/types';
-import { useDorisio } from 'dorisio-sdk/react';
+import { useDorisio } from 'dorisio-runtime/react';
 import {
   COLLABORATIONS_CHANGED_EVENT,
   getCollaborationNotifications,

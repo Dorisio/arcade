@@ -9,7 +9,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
-import { useDorisio } from 'dorisio-sdk/react';
+import { useDorisio } from 'dorisio-runtime/react';
 import { useState } from 'react';
 
 export interface TransactionVerificationProps {

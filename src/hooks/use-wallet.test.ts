@@ -1,11 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 
 // Mock the SDK hooks so they can be spied on with vi.mocked()
-vi.mock("dorisio-sdk/react");
+vi.mock("dorisio-runtime/react");
 
-import { useWallet as sdkUseWallet } from "dorisio-sdk/react";
-import type { Wallet } from "dorisio-sdk";
+import { useWallet as sdkUseWallet } from "dorisio-runtime/react";
+import type { Wallet } from "dorisio-runtime";
 import { mapWalletError, useWallet, type WalletInfo } from "./use-wallet";
 import { useWalletPreferenceStore } from "@/stores/wallet-preference-store";
 

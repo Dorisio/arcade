@@ -25,7 +25,7 @@ import {
   // createPaginator,
   // encodeCursor,
   // decodeCursor,
-} from "dorisio-sdk";
+} from "dorisio-runtime";
 
 // Mock the SDK client so it doesn't try to initialize with real network config
 vi.mock("@/lib/sdk-client", () => {

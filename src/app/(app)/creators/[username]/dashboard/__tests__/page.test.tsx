@@ -17,7 +17,7 @@ import {
   useCreatorBalance as sdkUseCreatorBalance,
   useTransactionHistory as sdkUseTransactionHistory,
   useWallet as sdkUseWallet,
-} from "dorisio-sdk/react";
+} from "dorisio-runtime/react";
 import { useAuthStore } from "@/stores/auth-store";
 import CreatorDashboardPage from "../page";
 
@@ -159,7 +159,7 @@ function walletResult(
   } as unknown as ReturnType<typeof sdkUseWallet>;
 }
 
-vi.mock("dorisio-sdk/react", () => ({
+vi.mock("dorisio-runtime/react", () => ({
   useDorisio: vi.fn(() => ({
     client: {
       isTransactionVerified: vi.fn(),
