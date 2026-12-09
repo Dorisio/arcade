@@ -32,14 +32,6 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-      "dorisio-runtime/react": path.resolve(
-        __dirname,
-        "./node_modules/dorisio-runtime/react/index.js",
-      ),
-      "dorisio-runtime": path.resolve(
-        __dirname,
-        "./node_modules/dorisio-runtime/index.js",
-      ),
     },
   },
 });

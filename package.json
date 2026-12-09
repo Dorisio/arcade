@@ -37,7 +37,6 @@
     "@vercel/og": "^1.0.2",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.0.0",
-    "dorisio-runtime": "workspace:*",
     "dompurify": "^3.4.16",
     "framer-motion": "^10.16.4",
     "lucide-react": "^0.263.1",
