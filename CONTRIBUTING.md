@@ -130,6 +130,98 @@ artifacts and unrelated refactors out of the diff. Reviewers may request
 changes; contributors should push follow-up commits to the same branch and
 reply to each requested change.
 
+## Testing Guidelines
+
+Arcade uses [Vitest](https://vitest.dev/) with [React Testing Library](https://testing-library.com/react) for testing. We maintain a minimal test scaffold to keep the codebase lightweight while ensuring critical functionality works.
+
+### Writing Tests
+
+Place test files in `__tests__` directories adjacent to the code they test:
+
+```
+src/
+  utils/
+    __tests__/
+      validators.test.ts
+    validators.ts
+  components/
+    __tests__/
+      button.test.tsx
+    button.tsx
+  hooks/
+    __tests__/
+      use-debounce.test.ts
+    use-debounce.ts
+```
+
+### Test Structure
+
+Tests follow a simple, readable structure:
+
+```typescript
+import { describe, it, expect } from "vitest";
+
+describe("Feature Name", () => {
+  describe("Specific behavior", () => {
+    it("does something specific", () => {
+      // Arrange
+      const input = "test";
+
+      // Act
+      const result = doSomething(input);
+
+      // Assert
+      expect(result).toBe("expected");
+    });
+  });
+});
+```
+
+### Running Tests
+
+```bash
+# Run all tests
+pnpm test
+
+# Run tests in watch mode
+pnpm test
+
+# Run tests once (CI mode)
+pnpm test:run
+
+# Run specific test file
+pnpm test -- src/utils/__tests__/validators.test.ts
+```
+
+### What to Test
+
+- **Utilities**: Pure functions with clear inputs and outputs
+- **Hooks**: State changes, side effects, edge cases
+- **Components**: Rendering, user interactions, accessibility
+- **API integration**: Happy path and error scenarios
+
+### What Not to Test
+
+- Third-party library behavior
+- Complex implementation details unrelated to user behavior
+- Code that is straightforward and unlikely to break
+
+### Best Practices
+
+1. **Test behavior, not implementation**: Write tests that describe what the code does, not how it does it
+2. **Keep tests focused**: Each test should verify one behavior
+3. **Use descriptive names**: Test names should explain what is being tested
+4. **Mock external dependencies**: Mock API calls, timers, and external services
+5. **Test accessibility**: When testing components, verify ARIA attributes and keyboard navigation where relevant
+
+### Example Tests
+
+See these files for testing patterns:
+
+- `src/utils/__tests__/validators.test.ts` - Utility function testing
+- `src/components/__tests__/button.test.tsx` - Component testing
+- `src/hooks/__tests__/use-debounce.test.ts` - Hook testing
+
 ## Questions?
 
 Feel free to open an issue with the `question` label or reach out to the maintainers.

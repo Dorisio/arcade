@@ -10,24 +10,9 @@ export default defineConfig({
   test: {
     environment: "happy-dom",
     globals: true,
-    setupFiles: ["./src/test/setup.ts"],
-    exclude: [
-      "node_modules",
-      "dist",
-      ".idea",
-      ".git",
-      ".cache",
-      "e2e/**",
-      "**/*.visual.spec.ts",
-      "**/playwright.config.ts",
-    ],
-    coverage: {
-      provider: "v8",
-      reporter: ["text", "json", "html"],
-    },
-    env: {
-      VITEST: "true",
-    },
+    setupFiles: ["./src/__tests__/setup.ts"],
+    include: ["src/**/__tests__/**/*.test.{ts,tsx}"],
+    exclude: ["node_modules", "dist", ".next"],
   },
   resolve: {
     alias: {
